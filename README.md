@@ -152,4 +152,4 @@ side by side. The app is in Spanish; it is the one I use every day.
 
 ---
 
-More about this project and my other work on my portfolio: [franbasguil.netlify.app](https://franbasguil.netlify.app/en/projects/onmymind/)
+More about this project and my other work on my portfolio: [franbasguil.pages.dev](https://franbasguil.pages.dev/en/projects/onmymind/)

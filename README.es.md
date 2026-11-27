@@ -154,4 +154,4 @@ compras y eventos. La uso a diario.
 
 ---
 
-Más sobre este proyecto y el resto de mi trabajo en mi portfolio: [franbasguil.netlify.app](https://franbasguil.netlify.app/es/proyectos/onmymind/)
+Más sobre este proyecto y el resto de mi trabajo en mi portfolio: [franbasguil.pages.dev](https://franbasguil.pages.dev/es/proyectos/onmymind/)
