@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './../routes/__root'
 import { Route as AuthenticatedRouteImport } from './../routes/_authenticated'
+import { Route as BienvenidaRouteImport } from './../routes/bienvenida'
 import { Route as LoginRouteImport } from './../routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './../routes/_authenticated.index'
 import { Route as AuthenticatedSplatRouteImport } from './../routes/_authenticated.$'
@@ -29,6 +30,11 @@ import { Route as AuthenticatedListsListIdSublistIdRouteImport } from './../rout
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BienvenidaRoute = BienvenidaRouteImport.update({
+  id: '/bienvenida',
+  path: '/bienvenida',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -117,6 +123,7 @@ const AuthenticatedListsListIdSublistIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/bienvenida': typeof BienvenidaRoute
   '/login': typeof LoginRoute
   '/$': typeof AuthenticatedSplatRoute
   '/add': typeof AuthenticatedAddRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/lists/$listId/$sublistId': typeof AuthenticatedListsListIdSublistIdRoute
 }
 export interface FileRoutesByTo {
+  '/bienvenida': typeof BienvenidaRoute
   '/login': typeof LoginRoute
   '/$': typeof AuthenticatedSplatRoute
   '/add': typeof AuthenticatedAddRoute
@@ -154,6 +162,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/bienvenida': typeof BienvenidaRoute
   '/login': typeof LoginRoute
   '/_authenticated/$': typeof AuthenticatedSplatRoute
   '/_authenticated/add': typeof AuthenticatedAddRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/bienvenida'
     | '/login'
     | '/$'
     | '/add'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/lists/$listId/$sublistId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/bienvenida'
     | '/login'
     | '/$'
     | '/add'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/bienvenida'
     | '/login'
     | '/_authenticated/$'
     | '/_authenticated/add'
@@ -231,6 +243,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  BienvenidaRoute: typeof BienvenidaRoute
   LoginRoute: typeof LoginRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   ITokenRoute: typeof ITokenRoute
@@ -246,6 +259,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bienvenida': {
+      id: '/bienvenida'
+      path: '/bienvenida'
+      fullPath: '/bienvenida'
+      preLoaderRoute: typeof BienvenidaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -396,6 +416,7 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  BienvenidaRoute: BienvenidaRoute,
   LoginRoute: LoginRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   ITokenRoute: ITokenRoute,

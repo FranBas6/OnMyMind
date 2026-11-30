@@ -1,0 +1,9 @@
+# OnMyMind es una app privada: lo único público es la portada, el acceso y las páginas legales.
+# Todo lo demás pide sesión y no hay nada que indexar (QA H35). Sin sitemap, a propósito: que los
+# buscadores no tengan rutas por las que seguir.
+User-agent: *
+Allow: /$
+Allow: /bienvenida
+Allow: /login
+Allow: /legal/
+Disallow: /

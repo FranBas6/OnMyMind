@@ -78,6 +78,7 @@ const updateSettingsMutation = durableMutation(
         ...(patch.dailySummaryTime !== undefined && { dailySummaryTime: patch.dailySummaryTime }),
         ...(patch.inboxSort !== undefined && { inboxSort: patch.inboxSort }),
         ...(patch.priceDropAlerts !== undefined && { priceDropAlerts: patch.priceDropAlerts }),
+        ...(patch.welcomeDismissed !== undefined && { welcomeDismissed: patch.welcomeDismissed }),
       },
     }),
     updateSettings,

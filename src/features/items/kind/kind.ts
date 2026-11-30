@@ -227,20 +227,43 @@ export function kindTotals(items: readonly Pick<Item, 'kind'>[]): KindTotals {
 const PROPOSED_ORDER = ['task', 'shopping', 'event'] as const
 
 /** Por qué una lista propone lo que propone: lo dice el selector de tipo (diseño 25, B5c y D3). */
-export type ProposalReason = 'inbox' | 'empty' | 'most'
+export type ProposalReason = 'inbox' | 'empty' | 'most' | 'name'
+
+/**
+ * Un nombre de lista de la compra (QA H05): «Compras», «Súper», «Supermercado», «Mercado»,
+ * «Lista de la compra», «Shopping»… Sin mayúsculas ni tildes, como palabra suelta.
+ */
+const SHOPPING_NAME = /\b(compras?|super|supermercado|mercado|shopping)\b/
+
+/** Lo que propone una lista, por qué y, si es por el nombre, cuál (para decirlo al pie). */
+export interface KindProposal {
+  kind: ChoosableKind
+  reason: ProposalReason
+  name?: string
+}
+
+export function looksLikeShoppingList(name: string): boolean {
+  return SHOPPING_NAME.test(
+    name
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase(),
+  )
+}
 
 /**
  * El tipo con el que nace lo que se añade a una lista (ADR-012) y por qué: las listas no tienen
  * tipo, así que es el que más hay de tareas, compras y eventos (una lista de la compra propone
  * compras; «Viajes», con tres notas y dos tareas, tarea: diseño 25, D1). Con `items` cuenta esos (lo
  * que se ve, también lo optimista); sin ellos, lo que dice `list_counters`. «En mente» propone
- * siempre nota. Sin nada de eso (vacía o con solo notas), Nota (5.4, diseño 25, B5), o Evento si se
- * ve como agenda.
+ * siempre nota. Sin nada de eso (vacía o con solo notas), Nota (5.4, diseño 25, B5), Evento si se
+ * ve como agenda o, si su nombre es de la compra («Compras», la de inicio), Compra (QA H05: el
+ * primer «Leche» de un usuario nuevo salía como nota, sin casilla).
  */
 export function kindProposal(
-  list: Pick<List, 'kind' | 'view' | 'counters'>,
+  list: Pick<List, 'kind' | 'view' | 'counters' | 'name'>,
   items?: readonly Pick<Item, 'kind'>[],
-): { kind: ChoosableKind; reason: ProposalReason } {
+): KindProposal {
   if (list.kind === 'inbox') return { kind: 'note', reason: 'inbox' }
   const totals = items ? kindTotals(items) : list.counters.kinds
   let best: ChoosableKind | null = null
@@ -252,12 +275,14 @@ export function kindProposal(
     }
   }
   if (best) return { kind: best, reason: 'most' }
-  return { kind: list.view === 'agenda' ? 'event' : 'note', reason: 'empty' }
+  if (list.view === 'agenda') return { kind: 'event', reason: 'empty' }
+  if (looksLikeShoppingList(list.name)) return { kind: 'shopping', reason: 'name', name: list.name }
+  return { kind: 'note', reason: 'empty' }
 }
 
 /** El tipo que propone una lista (`kindProposal`), sin el porqué. */
 export function proposedKind(
-  list: Pick<List, 'kind' | 'view' | 'counters'>,
+  list: Pick<List, 'kind' | 'view' | 'counters' | 'name'>,
   items?: readonly Pick<Item, 'kind'>[],
 ): ChoosableKind {
   return kindProposal(list, items).kind
@@ -270,11 +295,19 @@ export function proposedKind(
 export function proposalHint({
   kind,
   reason,
+  name,
 }: {
   kind: ChoosableKind
   reason: ProposalReason
+  /** El nombre de la lista, para «Por su nombre, «Compras» propone Compra.». */
+  name?: string
 }): string {
   if (reason === 'inbox') return 'En «En mente» todo empieza como nota.'
+  if (reason === 'name') {
+    return name
+      ? `Por su nombre, «${name}» propone ${KIND_LABELS[kind]}.`
+      : `Por su nombre, esta lista propone ${KIND_LABELS[kind]}.`
+  }
   if (reason === 'empty') {
     return kind === 'event'
       ? 'Una agenda vacía propone Evento.'

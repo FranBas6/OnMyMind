@@ -34,6 +34,8 @@ const settingsRowSchema = z.object({
   timezone: z.string().min(1).default('Europe/Madrid').catch('Europe/Madrid'),
   /** El orden de «En mente» (2.9, diseño 14): por fecha o «A mi manera». */
   inbox_sort: z.enum(INBOX_SORTS).default('newest').catch('newest'),
+  /** «Así funciona» cerrada (QA H04, diseño 31): no vuelve en esta cuenta. */
+  welcome_dismissed: z.boolean().default(false).catch(false),
 })
 
 /** Los ajustes en la app, con nombres de TypeScript. */
@@ -44,6 +46,7 @@ export interface Settings {
   priceDropAlerts: boolean
   timezone: string
   inboxSort: InboxSort
+  welcomeDismissed: boolean
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -62,6 +65,7 @@ export function parseSettings(raw: unknown): Settings {
     priceDropAlerts: row.price_drop_alerts,
     timezone: row.timezone,
     inboxSort: row.inbox_sort,
+    welcomeDismissed: row.welcome_dismissed,
   }
 }
 
@@ -77,6 +81,8 @@ export interface SettingsPatch {
   inboxSort?: InboxSort
   /** «Bajadas de precio» (3.8): el interruptor general de los avisos de cada compra. */
   priceDropAlerts?: boolean
+  /** Cerrar «Así funciona» (QA H04). */
+  welcomeDismissed?: boolean
 }
 
 /**
@@ -94,6 +100,7 @@ export function mergeSettings(
   if (patch.dailySummaryTime !== undefined) next.daily_summary_time = patch.dailySummaryTime
   if (patch.inboxSort !== undefined) next.inbox_sort = patch.inboxSort
   if (patch.priceDropAlerts !== undefined) next.price_drop_alerts = patch.priceDropAlerts
+  if (patch.welcomeDismissed !== undefined) next.welcome_dismissed = patch.welcomeDismissed
   return next
 }
 

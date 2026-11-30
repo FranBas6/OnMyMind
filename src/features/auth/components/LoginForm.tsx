@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
 
-import { authErrorMessage } from '../errors'
+import { authErrorMessage, INVALID_CREDENTIALS_MESSAGE } from '../errors'
 import { useSignIn } from '../hooks/useAuthMutations'
 import { useGoogleSignIn } from '../hooks/useGoogleSignIn'
 import { signInSchema } from '../schemas'
@@ -43,6 +43,9 @@ export function LoginForm({ onSuccess, redirect, googleFailed, onUseCode }: Logi
 
   // Una sola línea de error: la del último intento, con contraseña o con Google.
   const serverError = signIn.error ? authErrorMessage(signIn.error) : google.error
+  // Con la contraseña equivocada, la salida para quien la olvidó (QA H12): no hay «recuperar la
+  // contraseña», se entra con un código y se cambia en Perfil (02 §Acceso).
+  const forgotten = serverError === INVALID_CREDENTIALS_MESSAGE
 
   return (
     <>
@@ -75,6 +78,21 @@ export function LoginForm({ onSuccess, redirect, googleFailed, onUseCode }: Logi
         />
 
         {serverError && <FormError message={serverError} />}
+        {forgotten && (
+          <p className="-mt-1 px-1 text-[13px] leading-[1.4] text-muted-foreground">
+            ¿No la recuerdas?{' '}
+            <button
+              type="button"
+              onClick={() => {
+                onUseCode(getValues('email').trim())
+              }}
+              className="rounded-sm font-semibold text-primary outline-none hover:text-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              Entra con un código
+            </button>{' '}
+            y cámbiala en Perfil.
+          </p>
+        )}
 
         <Button
           type="submit"

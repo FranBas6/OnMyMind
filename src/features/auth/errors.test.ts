@@ -6,7 +6,7 @@ import { AuthFailure, authErrorMessage } from './errors'
 describe('authErrorMessage', () => {
   it('credenciales incorrectas, sin decir cuál de las dos falla', () => {
     const error = new AuthApiError('Invalid login credentials', 400, 'invalid_credentials')
-    expect(authErrorMessage(error)).toBe('Ese email o esa contraseña no son. Prueba otra vez.')
+    expect(authErrorMessage(error)).toBe('El email o la contraseña no coinciden. Prueba otra vez.')
   })
 
   it('email ya registrado', () => {

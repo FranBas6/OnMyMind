@@ -225,6 +225,47 @@ describe('captura rápida', () => {
     })
   })
 
+  it('una nota con fecha sugiere pasarla a tarea, y se puede volver (QA H03)', async () => {
+    const user = userEvent.setup()
+    vi.mocked(itemsApi.createItem).mockResolvedValue()
+    renderAt('/')
+
+    await user.click(await screen.findByRole('button', { name: 'Captura rápida' }))
+    const dialog = await captureDialog()
+    const field = within(dialog).getByRole('textbox', { name: '¿Qué tienes en mente?' })
+    await user.type(field, 'Comprar pilas AA')
+    expect(within(dialog).queryByRole('button', { name: 'Pásala a tarea' })).not.toBeInTheDocument()
+
+    await user.clear(field)
+    await user.type(field, 'Llamar al dentista mañana a las 10')
+    expect(within(dialog).getByText(/^¿Es para el .+ a las 10:00\?$/)).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Pásala a tarea' }))
+    expect(within(dialog).getByRole('button', { name: 'Tipo: Tarea. Cambiar' })).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('button', { name: /Aviso 10:00\. Quitar la fecha/ }),
+    ).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Pásala a tarea' })).not.toBeInTheDocument()
+
+    // «Volver a nota» lo deshace: otra vez nota, con la sugerencia.
+    await user.click(within(dialog).getByRole('button', { name: 'Volver a nota' }))
+    expect(within(dialog).getByRole('button', { name: 'Tipo: Nota. Cambiar' })).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Pásala a tarea' }))
+
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      expect(itemsApi.createItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          listId: 'i',
+          kind: 'task',
+          title: 'Llamar al dentista',
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- el comparador de Vitest es `any`
+          due: expect.objectContaining({ allDay: true }),
+        }),
+      )
+    })
+  })
+
   it('se puede elegir otro chip o, con «···», cualquier lista', async () => {
     const user = userEvent.setup()
     vi.mocked(itemsApi.createItem).mockResolvedValue()

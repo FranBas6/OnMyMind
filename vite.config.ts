@@ -106,6 +106,8 @@ export default defineConfig({
           'logos/png/onmymind-logo*.png',
           'logos/png/app-icon-1024.png',
           'logos/png/mark-*.png',
+          // La imagen para compartir (QA H36) solo la leen WhatsApp y compañía.
+          'og-image.png',
         ],
       },
     }),

@@ -91,6 +91,7 @@ src/
   routes/         Rutas file-based de TanStack Router (__root.tsx + una por pantalla)
   features/       Código de dominio agrupado por funcionalidad:
     auth/           login, sesión y guardas de ruta
+    landing/        la portada de quien llega sin cuenta (`/bienvenida`)
     lists/          listas y sus tipos/plantillas; hidden/ (las ocultas), icons/ (ListIcon, colores, iconos)
     items/          ítems: en la raíz el núcleo (tipos, estados, api); el resto por temas: kind/,
                     workspace/, list/, rows/, detail/, add/, move/, dates/, notes/, events/,

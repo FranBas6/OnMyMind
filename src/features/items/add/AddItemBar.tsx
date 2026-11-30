@@ -20,8 +20,7 @@ import {
   parseKindPrefix,
   proposalHint,
   type AddableKind,
-  type ChoosableKind,
-  type ProposalReason,
+  type KindProposal,
 } from '../kind/kind'
 import { usePastedLines } from './usePastedLines'
 import { useWrittenDate } from './useWrittenDate'
@@ -59,7 +58,7 @@ interface AddItemBarProps {
   autoFocus?: boolean
   /** El tipo que propone la lista y por qué (`kindProposal`), para el selector de tipo. */
   kinds?: {
-    proposal: { kind: ChoosableKind; reason: ProposalReason }
+    proposal: KindProposal
     listName: string
     /** «Sublista» al final del selector y el prefijo «/ » (no dentro de una sublista). */
     sublists?: boolean

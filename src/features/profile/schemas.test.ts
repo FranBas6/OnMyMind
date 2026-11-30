@@ -14,6 +14,7 @@ describe('parseSettings', () => {
         price_drop_alerts: true,
         timezone: 'Atlantic/Canary',
         inbox_sort: 'manual',
+        welcome_dismissed: true,
       }),
     ).toEqual({
       theme: 'dark',
@@ -22,6 +23,7 @@ describe('parseSettings', () => {
       priceDropAlerts: true,
       timezone: 'Atlantic/Canary',
       inboxSort: 'manual',
+      welcomeDismissed: true,
     })
   })
 
@@ -33,6 +35,7 @@ describe('parseSettings', () => {
       priceDropAlerts: false,
       timezone: 'Europe/Madrid',
       inboxSort: 'newest',
+      welcomeDismissed: false,
     })
   })
 
@@ -66,6 +69,13 @@ describe('mergeSettings', () => {
       mergeSettings({ theme: 'light', timezone: 'Europe/Madrid', futura: 1 }, { theme: 'dark' }),
     ).toEqual({ theme: 'dark', timezone: 'Europe/Madrid', futura: 1 })
     expect(mergeSettings(null, { defaultListId: INBOX })).toEqual({ default_list_id: INBOX })
+  })
+
+  it('cerrar la bienvenida (QA H04) se guarda como welcome_dismissed', () => {
+    expect(mergeSettings({ theme: 'dark' }, { welcomeDismissed: true })).toEqual({
+      theme: 'dark',
+      welcome_dismissed: true,
+    })
   })
 
   it('la zona y el resumen de Hoy (2.6), con sus claves de la base', () => {

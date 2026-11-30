@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronLeft, WifiOff, X } from 'lucide-react'
+import { Calendar, ChevronDown, ChevronLeft, Undo2, WifiOff, X } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 
@@ -37,6 +37,7 @@ import { cn } from '@/lib/utils'
 import { shortcutKey } from '@/lib/device/device'
 
 import { defaultDestination, destinationChips, shoppingDestination } from '../destinations'
+import { dateSuggestion } from '../dateSuggestion'
 import { captureLink, capturedLink, captureTitle } from '../links'
 import { DestinationChip, InboxMark, MoreButton } from './DestinationChip'
 import { AllListsPopover, SaveInSheet } from './AllLists'
@@ -125,6 +126,8 @@ export function CaptureForm({
   // El tipo elegido con la pastilla; sin él, el que propone la lista elegida.
   const [chosenKind, setChosenKind] = useState<ChoosableKind | null>(null)
   const [pickingKind, setPickingKind] = useState(false)
+  // «Pásala a tarea» (QA H03): el tipo que había antes, para «Volver a nota». Sin pasar, `undefined`.
+  const [beforeTask, setBeforeTask] = useState<ChoosableKind | null | undefined>(undefined)
   const field = useRef<HTMLTextAreaElement>(null)
   const lines = usePastedLines()
   const online = useOnline()
@@ -170,6 +173,22 @@ export function CaptureForm({
   const dated = useWrittenDate(text, dateKind)
   const marks = dated.understood && !dated.undone ? dated.understood.parsed.ranges : null
   const [scrollTop, setScrollTop] = useState(0)
+  // En una nota no se leen fechas, pero si dice una, se sugiere pasarla a tarea (QA H03, diseño 31).
+  const suggestion = noteMode && !lines.pasted ? dateSuggestion(text) : null
+  const toTask = () => {
+    setBeforeTask(chosenKind)
+    setChosenKind('task')
+    requestAnimationFrame(() => {
+      const element = field.current
+      if (!element) return
+      element.focus()
+      element.setSelectionRange(element.value.length, element.value.length)
+    })
+  }
+  const backToNote = () => {
+    setChosenKind(beforeTask ?? null)
+    setBeforeTask(undefined)
+  }
   // Lo escrito se guarda partido: la primera línea de título y el resto en las notas (5.4).
   const note = link ? null : splitNoteText(noteMode ? withBullets(text) : dated.toSave.title)
   const title = link ? captureTitle(link, preview.metadata) : (note?.title ?? '')
@@ -247,9 +266,11 @@ export function CaptureForm({
   }
 
   const waiting = link !== null && preview.state === 'searching'
-  const saveKeys = noteMode
-    ? `↩ otra línea · ${shortcutKey()}↩ guardar`
-    : `${shortcutKey()}↩ para guardar`
+  const saveKeys = suggestion
+    ? `${shortcutKey()}↩ guarda como nota`
+    : noteMode
+      ? `↩ otra línea · ${shortcutKey()}↩ guardar`
+      : `${shortcutKey()}↩ para guardar`
   const hint = !online ? (
     <span className="flex items-center gap-1.5">
       <WifiOff aria-hidden className="size-3.5" strokeWidth={2.2} />
@@ -271,6 +292,7 @@ export function CaptureForm({
 
   const chooseKind = (next: ChoosableKind) => {
     setChosenKind(next)
+    setBeforeTask(undefined)
     setPickingKind(false)
   }
   // El tipo, con la pastilla de abajo a la izquierda (diseño 25, B3 y D4).
@@ -415,6 +437,7 @@ export function CaptureForm({
             )}
             bodyClassName="mt-1 text-base leading-normal placeholder:text-placeholder"
           />
+          {suggestion && <DateSuggestion question={suggestion} onAccept={toTask} />}
         </div>
       ) : (
         <>
@@ -477,7 +500,24 @@ export function CaptureForm({
           </div>
 
           {/* Lo que se entendió de la fecha, bajo el texto (diseño 21, A1–A5 y D1). */}
-          <WrittenDatePill state={dated} kind={dateKind} />
+          {beforeTask !== undefined && kind === 'task' ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <WrittenDatePill state={dated} kind={dateKind} />
+              <button
+                type="button"
+                onMouseDown={(event) => {
+                  event.preventDefault()
+                }}
+                onClick={backToNote}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-muted-foreground outline-none hover:bg-fill focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                <Undo2 aria-hidden className="size-[13px]" strokeWidth={2.2} />
+                Volver a nota
+              </button>
+            </div>
+          ) : (
+            <WrittenDatePill state={dated} kind={dateKind} />
+          )}
 
           {link && (
             <UrlCapturePreview url={link.url} state={preview.state} metadata={preview.metadata} />
@@ -568,6 +608,31 @@ export function CaptureForm({
         </span>
         <SaveButton label={saveLabel} disabled={!canSave} onClick={save} compact={dialog} />
       </div>
+    </div>
+  )
+}
+
+/**
+ * La sugerencia de fecha en una nota (QA H03, diseño 31, S2): una franja gris (no índigo: no es un
+ * error ni lo principal) con la pregunta y «Pásala a tarea». No hay que tocarla: guardar guarda la
+ * nota, como siempre.
+ */
+function DateSuggestion({ question, onAccept }: { question: string; onAccept: () => void }) {
+  return (
+    <div className="mt-3 flex min-h-12 items-center gap-2.5 rounded-[14px] bg-fill py-1 pr-1.5 pl-3">
+      <Calendar aria-hidden className="size-4 shrink-0 text-muted-foreground" strokeWidth={2.2} />
+      <p className="min-w-0 flex-1 text-sm leading-[1.35]">{question}</p>
+      <button
+        type="button"
+        // Que tocarla no cierre el teclado antes de tiempo.
+        onMouseDown={(event) => {
+          event.preventDefault()
+        }}
+        onClick={onAccept}
+        className="h-10 shrink-0 rounded-[12px] border border-border bg-card px-3 text-[13.5px] font-bold whitespace-nowrap text-primary outline-none hover:bg-brand-tint focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        Pásala a tarea
+      </button>
     </div>
   )
 }

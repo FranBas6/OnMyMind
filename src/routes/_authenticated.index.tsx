@@ -16,6 +16,7 @@ import {
   NewListHeaderButton,
   NewListRoundButton,
   useLists,
+  WelcomeCard,
 } from '@/features/lists'
 import { initialOf, useProfile } from '@/features/profile'
 import { formatHeaderDate } from '@/lib/dates/date'
@@ -64,6 +65,8 @@ function HomePage() {
       )}
       {lists.isSuccess && (
         <>
+          {/* La primera vez (QA H04): qué es cada cosa, encima de «En mente». */}
+          <WelcomeCard />
           {lists.data.inbox && <InboxCard inbox={lists.data.inbox} />}
           {lists.data.lists.length > 0 ? (
             <ListGrid lists={lists.data.lists} />

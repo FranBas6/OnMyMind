@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { InstallHint } from '@/components/feedback/InstallHint'
 import { AppShell } from '@/app/shell/AppShell'
 import { useSession } from '@/features/auth'
+import { hasSignedInHere, markSignedInHere } from '@/features/auth/returning'
 import { CaptureProvider } from '@/features/capture'
 import { cleanupPhotosDaily } from '@/features/items'
 import { ListActionsProvider } from '@/features/lists'
@@ -20,8 +21,12 @@ export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async ({ context, location }) => {
     const session = await context.getSession()
     if (!session) {
+      // `/` la primera vez en este navegador: la portada (QA H01); si ya se entró aquí, el acceso.
+      if (location.pathname === '/' && !hasSignedInHere()) throw redirect({ to: '/bienvenida' })
       throw redirect({ to: '/login', search: { redirect: location.href } })
     }
+    // Aquí ya se entró: sin sesión, `/` ya no enseñará la portada (QA H01).
+    markSignedInHere()
     return { session }
   },
   component: AuthenticatedLayout,

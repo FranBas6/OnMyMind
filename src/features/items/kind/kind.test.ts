@@ -241,9 +241,15 @@ describe('el tipo que propone una lista sin tipo (5.3, ADR-012)', () => {
     event: 0,
     ...kinds,
   })
-  const list = (kind: 'inbox' | 'list', kinds = totals({}), view: 'list' | 'agenda' = 'list') => ({
+  const list = (
+    kind: 'inbox' | 'list',
+    kinds = totals({}),
+    view: 'list' | 'agenda' = 'list',
+    name = 'Casa',
+  ) => ({
     kind,
     view,
+    name,
     counters: {
       pending: 0,
       done: 0,
@@ -282,6 +288,19 @@ describe('el tipo que propone una lista sin tipo (5.3, ADR-012)', () => {
     expect(proposedKind(list('list'), [{ kind: 'note' }, { kind: 'note' }])).toBe('note')
     expect(proposedKind(list('list', totals({}), 'agenda'), [])).toBe('event')
     expect(proposedKind(list('list', totals({ task: 2 }), 'agenda'))).toBe('task')
+  })
+
+  it('vacía y con nombre de la compra, Compra (QA H05)', () => {
+    for (const name of ['Compras', 'Súper', 'Supermercado', 'Lista de la compra', 'MERCADO']) {
+      expect(proposedKind(list('list', totals({}), 'list', name))).toBe('shopping')
+    }
+    // Solo palabras sueltas: «Superhéroes» o «Comprador» no.
+    expect(proposedKind(list('list', totals({}), 'list', 'Superhéroes'))).toBe('note')
+    // Con algo dentro, manda lo que más hay.
+    expect(proposedKind(list('list', totals({ task: 2 }), 'list', 'Compras'))).toBe('task')
+    expect(proposalHint(kindProposal(list('list', totals({}), 'list', 'Compras')))).toBe(
+      'Por su nombre, «Compras» propone Compra.',
+    )
   })
 
   it('las notas no compiten: tres notas y dos tareas proponen tarea (D1)', () => {

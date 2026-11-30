@@ -59,6 +59,28 @@ describe('Pantalla de acceso', () => {
     })
   })
 
+  it('con la contraseña equivocada, la salida para quien la olvidó: entrar con un código (QA H12)', async () => {
+    const user = userEvent.setup()
+    const { AuthError } = await import('@supabase/supabase-js')
+    vi.spyOn(supabase.auth, 'signInWithPassword').mockResolvedValue({
+      data: { user: null, session: null },
+      error: new AuthError('Invalid login credentials', 400, 'invalid_credentials'),
+    })
+    renderRoute('/login')
+
+    await user.type(await screen.findByLabelText('Email'), 'ana@ejemplo.com')
+    await user.type(screen.getByLabelText('Contraseña'), 'no-es-esta')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(
+      await screen.findByText('El email o la contraseña no coinciden. Prueba otra vez.'),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Entra con un código' }))
+    // El paso del código, con el email que ya estaba escrito.
+    expect(await screen.findByRole('heading', { name: 'Entrar con un código' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveValue('ana@ejemplo.com')
+  })
+
   it('«Continuar con Google» va tras el «o» y sale a Google con la vuelta a /auth/callback', async () => {
     const user = userEvent.setup()
     const signInWithOAuth = mockGoogleRedirect()
