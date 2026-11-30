@@ -31,6 +31,17 @@ describe('keepaliveWhenHidden (QA H24)', () => {
     expect(fetchMock.mock.calls[0]?.[1]).not.toHaveProperty('keepalive')
   })
 
+  it('al recargar, desde pagehide, aunque la página siga visible', async () => {
+    const fetchMock = stub()
+    window.dispatchEvent(new Event('pagehide'))
+    await keepaliveWhenHidden('/rest/v1/items', { method: 'PATCH', body: '{"title":"x"}' })
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ keepalive: true })
+    // Si vuelve de la caché atrás/adelante, ya no se está yendo.
+    window.dispatchEvent(new Event('pageshow'))
+    await keepaliveWhenHidden('/rest/v1/items', { method: 'PATCH', body: '{"title":"x"}' })
+    expect(fetchMock.mock.calls[1]?.[1]).not.toHaveProperty('keepalive')
+  })
+
   it('escondida, ni las lecturas ni los cuerpos grandes', async () => {
     const fetchMock = stub()
     setVisibility('hidden')
