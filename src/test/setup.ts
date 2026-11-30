@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
 import type * as PrivateApi from '@/features/private/api'
@@ -8,6 +8,11 @@ import type * as SharingApi from '@/features/sharing/api'
 import { configureDateLocale } from '@/lib/dates/date'
 
 configureDateLocale()
+
+// `findBy` y `waitFor` esperan hasta 3 s (por defecto, 1). La clave privada deriva su clave de
+// verdad (PBKDF2, 600.000 vueltas): con toda la suite a la vez, a veces pasaba del segundo y el
+// test fallaba sin estar roto. Solo alarga la espera de lo que tarda; lo que llega antes, no.
+configure({ asyncUtilTimeout: 3000 })
 
 afterEach(() => {
   cleanup()
