@@ -21,6 +21,16 @@ describe('páginas legales (QA H38, H10, H02, H40)', () => {
     )
   })
 
+  it('«Sobre OnMyMindBot» se lee sin sesión: cómo excluirse y el contacto (QA H43)', async () => {
+    renderRoute('/bot', { session: null })
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sobre OnMyMindBot' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/User-agent: OnMyMindBot\s+Disallow: \//)).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'franbasguil@gmail.com' }).length).toBeGreaterThan(0)
+  })
+
   it('también con sesión, sin pasar por la 404 privada', async () => {
     renderRoute('/legal/privacidad', { session: fakeSession() })
     expect(

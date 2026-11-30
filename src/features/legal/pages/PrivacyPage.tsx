@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+
 import { LegalLayout } from '../components/LegalLayout'
 import { LEGAL } from '../legal'
 
@@ -88,8 +90,9 @@ export function PrivacyPage() {
       <p>
         <strong>Enlaces y fotos de tiendas:</strong> cuando pegas un enlace, OnMyMind visita esa
         página para traer su título, su foto y su precio, y vuelve a mirar el precio cada día si lo
-        sigues. La foto de un producto se carga directamente de la web de la tienda, así que esa
-        tienda ve tu dirección IP al enseñarla, como al abrir su página.
+        sigues (salvo en Amazon). Cómo lo hace, en <Link to="/bot">Sobre OnMyMindBot</Link>. La foto
+        de un producto se carga directamente de la web de la tienda, así que esa tienda ve tu
+        dirección IP al enseñarla, como al abrir su página.
       </p>
       <p>
         <strong>Listas compartidas:</strong> lo que pones en una lista compartida lo ven las

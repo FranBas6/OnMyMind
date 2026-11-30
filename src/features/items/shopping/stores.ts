@@ -1,6 +1,7 @@
 import { formatCents } from '@/lib/money'
 
 import { linkDomain } from '../media/links'
+import { checkedEachMorning } from './dailyCheck'
 import type { Item, ItemLink, ItemLinkPatch } from '../types'
 
 /**
@@ -114,8 +115,10 @@ function priceFrom(item: Item, link: ItemLink, now: Date): Partial<Item> {
 /** Una tienda con un cambio aplicado. */
 export function patchLink(link: ItemLink, patch: ItemLinkPatch): ItemLink {
   const next = { ...link, ...patch }
-  // Como el trigger (3.8): un precio de la web pone la tienda en seguimiento.
-  if (patch.priceSource === 'web' && next.priceCents !== null) next.priceTracking = 'on'
+  // Como el trigger (3.8): un precio de la web pone la tienda en seguimiento (salvo Amazon, H43).
+  if (patch.priceSource === 'web' && next.priceCents !== null && checkedEachMorning(next.url)) {
+    next.priceTracking = 'on'
+  }
   return next
 }
 

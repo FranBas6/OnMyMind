@@ -1,5 +1,6 @@
 export { LegalLinks } from './components/LegalLinks'
 export { SignUpConsent } from './components/SignUpConsent'
+export { BotPage } from './pages/BotPage'
 export { LegalNoticePage } from './pages/LegalNoticePage'
 export { PrivacyPage } from './pages/PrivacyPage'
 export { TermsPage } from './pages/TermsPage'

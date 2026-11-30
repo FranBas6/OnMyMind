@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { allowedUrl, amountToCents, isUserToken, parseMetadata, parsePrice } from './metadata'
+import {
+  allowedUrl,
+  amountToCents,
+  isUserToken,
+  parseMetadata,
+  parsePrice,
+  resolvesPublic,
+} from './metadata'
 
 const PAGE = 'https://shop.realmadrid.com/es-es/camiseta-1'
 
@@ -257,5 +264,42 @@ describe('allowedUrl', () => {
     'no es una url',
   ])('rechaza %s', (url) => {
     expect(allowedUrl(url)).toBeNull()
+  })
+})
+
+describe('resolvesPublic (QA H23)', () => {
+  const dns =
+    (table: Record<string, string[] | null>) =>
+    (host: string): Promise<string[] | null> =>
+      Promise.resolve(host in table ? (table[host] ?? null) : [])
+
+  it('un dominio que lleva a IPs públicas pasa', async () => {
+    expect(await resolvesPublic('www.amazon.es', dns({ 'www.amazon.es': ['52.94.1.1'] }))).toBe(
+      true,
+    )
+  })
+
+  it.each([
+    ['127.0.0.1.nip.io', ['127.0.0.1']],
+    ['metadatos.example.com', ['169.254.169.254']],
+    ['mixto.example.com', ['93.184.215.14', '10.0.0.7']],
+    ['v6.example.com', ['::1']],
+    ['mapeada.example.com', ['::ffff:127.0.0.1']],
+  ])('rechaza %s, que lleva a %j', async (host, ips) => {
+    expect(await resolvesPublic(host, dns({ [host]: ips }))).toBe(false)
+  })
+
+  it('un nombre que no resuelve no se pide', async () => {
+    expect(await resolvesPublic('no-existe.example', dns({}))).toBe(false)
+  })
+
+  it('si el entorno no sabe resolver, se deja pasar (sigue el filtro por el nombre)', async () => {
+    expect(await resolvesPublic('www.ikea.com', dns({ 'www.ikea.com': null }))).toBe(true)
+  })
+
+  it('una IP escrita se mira tal cual, sin resolver', async () => {
+    const never = () => Promise.reject(new Error('no debería resolver'))
+    expect(await resolvesPublic('93.184.215.14', never)).toBe(true)
+    expect(await resolvesPublic('[::1]', never)).toBe(false)
   })
 })

@@ -1078,6 +1078,7 @@ export type Database = {
       invoke_refresh_prices: { Args: Record<PropertyKey, never>; Returns: number }
       invoke_send_reminders: { Args: Record<PropertyKey, never>; Returns: number }
       is_active_sublist_status: { Args: { p_status: string }; Returns: boolean }
+      is_amazon_url: { Args: { p_url: string }; Returns: boolean }
       is_final_status: { Args: { p_status: string }; Returns: boolean }
       is_hidden_list: { Args: { p_list_id: string }; Returns: boolean }
       is_list_member: { Args: { p_list_id: string }; Returns: boolean }

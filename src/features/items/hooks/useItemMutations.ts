@@ -36,6 +36,7 @@ import { repeatOnDone } from '../dates/recurrence'
 import { buildMovePatch } from '../move/move'
 import { schedulePhotoCleanup } from '../media/photoCleanup'
 import { isFinalStatus, isOutOfMind } from '../status'
+import { checkedEachMorning } from '../shopping/dailyCheck'
 import { patchLink, regainCheapest, withLinks } from '../shopping/stores'
 import { countItems, type Counts } from '../sublists/sublists'
 import type {
@@ -280,7 +281,12 @@ function patchItem(item: Item, patch: CachePatch): Item {
   // Lo que hace `price_follow_before` (3.8): un enlace nuevo empieza sin seguir; un precio de la web
   // lo pone en seguimiento (también si había dejado de poderse seguir).
   if (patch.url !== undefined && patch.url !== item.url) next.priceTracking = null
-  if ((patch.priceSource === 'web' || patch.priceSource === 'auto') && next.priceCents !== null) {
+  if (
+    (patch.priceSource === 'web' || patch.priceSource === 'auto') &&
+    next.priceCents !== null &&
+    // Amazon no se repasa cada mañana (QA H43).
+    checkedEachMorning(next.url)
+  ) {
     next.priceTracking = 'on'
   }
   // Una tarea con varias tiendas guardadas que vuelve a ser compra recupera su precio (4.6).

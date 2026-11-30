@@ -56,7 +56,7 @@ export function LegalLayout({ title, children }: LegalLayoutProps) {
               Última actualización: {LEGAL.updated}
             </p>
           </header>
-          <div className="flex flex-col gap-4 text-[15px] leading-relaxed text-muted-foreground [&_a]:font-semibold [&_a]:text-primary [&_h2]:mt-3 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-extrabold [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5">
+          <div className="flex flex-col gap-4 text-[15px] leading-relaxed text-muted-foreground [&_a]:font-semibold [&_a]:text-primary [&_code]:rounded-md [&_code]:bg-fill [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[13px] [&_code]:[overflow-wrap:anywhere] [&_code]:text-foreground [&_h2]:mt-3 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-extrabold [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_pre]:rounded-xl [&_pre]:bg-fill [&_pre]:px-4 [&_pre]:py-3 [&_pre]:whitespace-pre-wrap [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5">
             {children}
           </div>
         </main>

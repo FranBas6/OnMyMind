@@ -33,17 +33,17 @@ const supabase = createClient(
  * con `REFRESH_PRICES_LOCAL_STORES=true`, que dejan llegar a una tienda falsa en el Mac. Nunca se
  * pone en la nube.
  */
-const allow =
-  Deno.env.get('REFRESH_PRICES_LOCAL_STORES') === 'true'
-    ? (raw: string) => {
-        try {
-          const url = new URL(raw)
-          return url.protocol === 'http:' || url.protocol === 'https:' ? url : null
-        } catch {
-          return null
-        }
+const localStores = Deno.env.get('REFRESH_PRICES_LOCAL_STORES') === 'true'
+const allow = localStores
+  ? (raw: string) => {
+      try {
+        const url = new URL(raw)
+        return url.protocol === 'http:' || url.protocol === 'https:' ? url : null
+      } catch {
+        return null
       }
-    : allowedUrl
+    }
+  : allowedUrl
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -82,7 +82,7 @@ Deno.serve(async (request) => {
     let price: { cents: number; currency: string } | null = null
     if (start) {
       try {
-        price = pagePrice(await fetchPage(start, allow))
+        price = pagePrice(await fetchPage(start, allow, localStores ? null : undefined))
       } catch {
         // Una web caída, lenta o que corta la conexión: un fallo de esta mañana.
       }

@@ -305,10 +305,12 @@ export function allowedUrl(raw: string): URL | null {
   return url
 }
 
+const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/
+
 function isPrivateIp(host: string): boolean {
-  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host)
+  const v4 = IPV4.exec(host)
   if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])]
+    const [a, b, c] = [Number(v4[1]), Number(v4[2]), Number(v4[3])]
     return (
       a === 0 ||
       a === 10 ||
@@ -316,7 +318,11 @@ function isPrivateIp(host: string): boolean {
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
       (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127)
+      (a === 192 && b === 0 && c === 0) ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      // Multidifusión y reservadas (224.0.0.0 en adelante, también 255.255.255.255).
+      a >= 224
     )
   }
   if (host.includes(':')) {
@@ -325,10 +331,33 @@ function isPrivateIp(host: string): boolean {
       host === '::' ||
       /^f[cd]/.test(host) ||
       /^fe[89ab]/.test(host) ||
-      host.startsWith('::ffff:')
+      /^ff/.test(host) ||
+      host.startsWith('::ffff:') ||
+      host.startsWith('64:ff9b:')
     )
   }
   return false
+}
+
+/**
+ * Las IPs de un nombre (A y AAAA), `[]` si no tiene ninguna, o `null` si este entorno no sabe
+ * resolver (entonces no se puede comprobar).
+ */
+export type ResolveHost = (host: string) => Promise<string[] | null>
+
+/**
+ * Si el nombre lleva solo a direcciones públicas (QA H23). `allowedUrl` mira cómo está escrito;
+ * esto, a dónde lleva: un dominio público puede apuntar a `127.0.0.1` o a `169.254.169.254`
+ * (`127.0.0.1.nip.io`, o un registro A propio). Basta una IP interna para rechazarlo, y un nombre
+ * que no resuelve tampoco se pide. Si el entorno no sabe resolver, se deja pasar: el filtro por el
+ * nombre sigue, y las funciones de Supabase no tienen red interna útil.
+ */
+export async function resolvesPublic(host: string, resolve: ResolveHost): Promise<boolean> {
+  const name = host.toLowerCase().replace(/^\[|\]$/g, '')
+  if (IPV4.test(name) || name.includes(':')) return !isPrivateIp(name)
+  const addresses = await resolve(name)
+  if (addresses === null) return true
+  return addresses.length > 0 && addresses.every((ip) => !isPrivateIp(ip.toLowerCase()))
 }
 
 /**

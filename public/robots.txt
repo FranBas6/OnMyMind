@@ -4,6 +4,7 @@
 User-agent: *
 Allow: /$
 Allow: /bienvenida
+Allow: /bot$
 Allow: /login
 Allow: /legal/
 Disallow: /
