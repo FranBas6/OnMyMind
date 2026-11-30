@@ -392,7 +392,10 @@ const patchIn = (items: Item[], itemId: string, patch: CachePatch) =>
 const setItemStatusMutation = durableMutation(itemMutationKey('status'), (queryClient) => ({
   ...OFFLINE_TOLERANT,
   mutationFn: ({ item, status }: { item: Item; status: ItemStatus }) =>
-    updateItemStatus(item.id, status),
+    // Lo que se repite se completa solo en la fecha que se vio (QA H11).
+    repeatOnDone(item, status) && item.dueAt
+      ? updateItemStatus(item.id, status, item.dueAt)
+      : updateItemStatus(item.id, status),
   onMutate: ({ item, status }) => {
     // Una tarea que se repite no se completa: pasa a su siguiente fecha y queda la vez hecha (3.6).
     // Un pago que se repite, igual al pagarlo, y deja de ser prueba (6.3).

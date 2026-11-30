@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 import type { Database } from './database.types'
+import { keepaliveWhenHidden } from './keepalive'
 
 type SupabaseEnvVar = 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY'
 
@@ -30,4 +31,5 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, 
     // guardado al salir, en vez de con los tokens a la vista en la URL (flujo implícito).
     flowType: 'pkce',
   },
+  global: { fetch: keepaliveWhenHidden },
 })

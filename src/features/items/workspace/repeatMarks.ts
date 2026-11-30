@@ -12,6 +12,27 @@ export const BACK_MS = 2_000
 
 export type RepeatMark = { phase: 'done'; from: Date } | { phase: 'back' }
 
+/**
+ * Las veces ya completadas en esta pestaña («id@fecha»). Un segundo toque sobre la misma vez (un
+ * doble clic, o tocar la fila antes de que se pinte la fecha nueva) no la vuelve a completar: un
+ * pago no se apunta dos veces ni salta dos meses (QA H11). «Deshacer» la libera.
+ */
+const claimed = new Set<string>()
+const claimKey = (itemId: string, occurrence: Date) => `${itemId}@${occurrence.getTime()}`
+
+/** `true` si esta vez aún no se había completado aquí, y la marca como completada. */
+export function claimRepeat(itemId: string, occurrence: Date): boolean {
+  const key = claimKey(itemId, occurrence)
+  if (claimed.has(key)) return false
+  claimed.add(key)
+  return true
+}
+
+/** Tras «Deshacer», esa vez se puede volver a completar. */
+export function releaseRepeat(itemId: string, occurrence: Date) {
+  claimed.delete(claimKey(itemId, occurrence))
+}
+
 let marks: ReadonlyMap<string, RepeatMark> = new Map()
 const listeners = new Set<() => void>()
 const timers = new Map<string, ReturnType<typeof setTimeout>>()

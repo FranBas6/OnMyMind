@@ -140,8 +140,22 @@ export async function createItem(item: NewItem): Promise<void> {
 }
 
 /** Cambia el estado; el trigger `items_validate` lo valida y pone o quita `completed_at`. */
-export async function updateItemStatus(itemId: string, status: ItemStatus): Promise<void> {
-  const { error } = await supabase.from('items').update({ status }).eq('id', itemId)
+export async function updateItemStatus(
+  itemId: string,
+  status: ItemStatus,
+  occurrence?: Date,
+): Promise<void> {
+  let query = supabase.from('items').update({ status }).eq('id', itemId)
+  // Completar algo que se repite salta a su siguiente fecha (trigger `items_repeat_task`): solo se
+  // hace si en la base sigue en la fecha que se vio. Un doble toque, la cola sin red repetida o dos
+  // personas a la vez completan esa vez una sola vez (QA H11). El margen de 1 ms cubre los
+  // microsegundos de la base, que `Date` no guarda.
+  if (occurrence) {
+    query = query
+      .gte('due_at', occurrence.toISOString())
+      .lt('due_at', new Date(occurrence.getTime() + 1).toISOString())
+  }
+  const { error } = await query
   if (error) throw error
 }
 

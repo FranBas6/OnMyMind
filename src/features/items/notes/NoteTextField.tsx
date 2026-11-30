@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 
+import { useFlushOnHide } from '@/hooks/useFlushOnHide'
 import { cn } from '@/lib/utils'
 
 import { enterInBullet, withBullets } from './bullets'
@@ -263,6 +264,16 @@ export function NoteTextField({
     },
     [],
   )
+
+  // Al esconder, cerrar o recargar la página antes de los 600 ms, se envía ya (QA H24). Vacía no
+  // se guarda ni se borra: eso lo decide cerrarla (B2e).
+  useFlushOnHide(() => {
+    window.clearTimeout(timer.current)
+    const last = pending.current
+    if (!last || !splitNoteText(joinNoteDraft(last))) return
+    pending.current = null
+    send(latest.current, last)
+  })
 
   const change = (next: NoteDraft) => {
     setDraft(next)

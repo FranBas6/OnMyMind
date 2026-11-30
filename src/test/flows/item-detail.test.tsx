@@ -201,6 +201,28 @@ describe('detalle de una tarea', () => {
     expect(title).toHaveValue('Cambiar el grifo')
   })
 
+  it('lo escrito se guarda al esconder la página, sin esperar ni salir del campo (QA H24)', async () => {
+    const user = userEvent.setup()
+    renderAt(`/lists/casa?item=${ID.grifo}`, { casa: [grifo] })
+    const sheet = await screen.findByRole('dialog', { name: /Detalle de/ })
+
+    const title = within(sheet).getByRole('textbox', { name: 'Título' })
+    await user.clear(title)
+    await user.type(title, 'Grifo de la cocina')
+    expect(itemsApi.updateItem).not.toHaveBeenCalled()
+
+    // Pasar a otra app o cerrar la pestaña antes de los 600 ms.
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    await waitFor(
+      () => {
+        expect(itemsApi.updateItem).toHaveBeenCalledWith(ID.grifo, { title: 'Grifo de la cocina' })
+      },
+      { timeout: 300 },
+    )
+  })
+
   it('la fecha límite se elige en el calendario y sale en la fila', async () => {
     const user = userEvent.setup()
     vi.mocked(itemsApi.updateItem).mockResolvedValue()

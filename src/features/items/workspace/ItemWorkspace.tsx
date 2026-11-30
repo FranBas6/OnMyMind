@@ -33,7 +33,7 @@ import {
 } from '../hooks/useItemMutations'
 import { isRecurringPayment, paidToast } from '../payments/payments'
 import { repeatOnDone } from '../dates/recurrence'
-import { markRepeatDone } from './repeatMarks'
+import { claimRepeat, markRepeatDone, releaseRepeat } from './repeatMarks'
 import { isFinalStatus, nextStatusOnToggle } from '../status'
 import {
   childrenOf,
@@ -136,8 +136,18 @@ export function ItemWorkspace({
     const next = repeatOnDone(item, status)
     if (next && item.dueAt) {
       const occurrence = item.dueAt
+      // Esa vez ya se completó (doble toque): nada (QA H11).
+      if (!claimRepeat(item.id, occurrence)) return
       markRepeatDone(item.id, occurrence)
-      statusMutation.mutate({ item, status })
+      statusMutation.mutate(
+        { item, status },
+        {
+          // Si no se pudo guardar, esa vez se puede volver a intentar.
+          onError: () => {
+            releaseRepeat(item.id, occurrence)
+          },
+        },
+      )
       showUndoToast({
         // Un pago que se repite (diseño 30, F4): «Pagado · vuelve el 3 de enero».
         message:
@@ -145,6 +155,7 @@ export function ItemWorkspace({
             ? paidToast(next)
             : `Hecha · vuelve el ${format(next, 'EEEE d')}`,
         onUndo: () => {
+          releaseRepeat(item.id, occurrence)
           undoRepeat.mutate({ item: { ...item, dueAt: next }, occurrence })
         },
       })

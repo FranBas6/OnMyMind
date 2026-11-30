@@ -1,6 +1,7 @@
 import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
+import { useFlushOnHide } from '@/hooks/useFlushOnHide'
 import { cn } from '@/lib/utils'
 
 import { ITEM_NOTES_MAX_LENGTH, ITEM_TITLE_MAX_LENGTH, itemTitleSchema } from '../schemas'
@@ -38,6 +39,9 @@ function useDraft(saved: string, save: (value: string) => void) {
     if (pending.current !== null) save(pending.current)
     pending.current = null
   }
+
+  // Al esconder, cerrar o recargar la página antes de los 600 ms, se envía ya (QA H24).
+  useFlushOnHide(flush)
 
   const change = (value: string) => {
     setDraft(value)

@@ -169,7 +169,7 @@ describe('repetición personalizada (3.6, diseño 21)', () => {
     renderAt('/lists/casa', [basura])
 
     await user.click(await screen.findByRole('checkbox', { name: 'Sacar la basura' }))
-    expect(itemsApi.updateItemStatus).toHaveBeenCalledWith(basura.id, 'done')
+    expect(itemsApi.updateItemStatus).toHaveBeenCalledWith(basura.id, 'done', basura.dueAt)
     expect(
       await screen.findByText(`Hecha · vuelve el ${format(next, 'EEEE d')}`),
     ).toBeInTheDocument()

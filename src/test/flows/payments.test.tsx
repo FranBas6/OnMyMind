@@ -223,7 +223,8 @@ describe('pagos que se repiten (6.4, diseño 30)', () => {
     renderAt('/lists/gastos', [spotify])
 
     await user.click(await screen.findByRole('checkbox', { name: 'Spotify' }))
-    expect(itemsApi.updateItemStatus).toHaveBeenCalledWith(spotify.id, 'bought')
+    // Solo si en la base sigue en la fecha que se vio (QA H11).
+    expect(itemsApi.updateItemStatus).toHaveBeenCalledWith(spotify.id, 'bought', spotify.dueAt)
     const toast = await screen.findByText(
       `Pagado · vuelve el ${format(addMonths(today, 1), "d 'de' MMMM")}`,
     )
@@ -232,6 +233,26 @@ describe('pagos que se repiten (6.4, diseño 30)', () => {
       name: 'Deshacer',
     })
     await user.click(undo)
+    await waitFor(() => {
+      expect(itemsApi.undoRepeat).toHaveBeenCalledWith(spotify.id)
+    })
+  })
+
+  it('un doble toque paga una sola vez (QA H11)', async () => {
+    const user = userEvent.setup()
+    renderAt('/lists/gastos', [spotify])
+
+    await user.dblClick(await screen.findByRole('checkbox', { name: 'Spotify' }))
+    const toasts = await screen.findAllByText(
+      `Pagado · vuelve el ${format(addMonths(today, 1), "d 'de' MMMM")}`,
+    )
+    expect(itemsApi.updateItemStatus).toHaveBeenCalledTimes(1)
+    expect(toasts).toHaveLength(1)
+
+    // «Deshacer» deja volver a pagar esa vez.
+    await user.click(
+      within(toasts[0]?.closest('li') ?? document.body).getByRole('button', { name: 'Deshacer' }),
+    )
     await waitFor(() => {
       expect(itemsApi.undoRepeat).toHaveBeenCalledWith(spotify.id)
     })
