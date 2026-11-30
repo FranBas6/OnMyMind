@@ -28,7 +28,9 @@ export const Route = createFileRoute('/login')({
   component: LoginPage,
 })
 
-const footerLinkClassName = 'font-semibold text-primary hover:text-primary-hover'
+// Con relleno arriba y abajo: el enlace solo medía 15 px de alto (QA H49, mínimo 24).
+const footerLinkClassName =
+  'inline-block py-1.5 font-semibold text-primary hover:text-primary-hover'
 
 /** Lo que enseña el acceso: el formulario, el código por email o «Entrando…» tras el código. */
 type AccessView = { kind: 'form' } | { kind: 'code'; start: EmailCodeStart } | { kind: 'entering' }

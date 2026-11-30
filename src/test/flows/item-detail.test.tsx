@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -176,6 +176,33 @@ describe('detalle de una tarea', () => {
     expect(within(sheet).getByText('Sin fecha')).toBeInTheDocument()
     expect(within(sheet).queryByText('Recordatorio')).not.toBeInTheDocument()
     expect(router.state.location.search).toEqual({ item: ID.grifo })
+  })
+
+  it('«atrás» con la ficha abierta la cierra y te deja en la lista (QA H25)', async () => {
+    const user = userEvent.setup()
+    const { router } = renderAt('/lists/casa', { casa: [grifo] })
+
+    await user.click(await screen.findByRole('button', { name: 'Arreglar el grifo de la cocina' }))
+    await screen.findByRole('dialog', { name: /Detalle de «Arreglar el grifo/ })
+    router.history.back()
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /Detalle de «Arreglar el grifo/ })).toBeNull()
+    })
+    expect(router.state.location.pathname).toBe('/lists/casa')
+    expect(router.state.location.search).toEqual({})
+  })
+
+  it('llegando con la ficha abierta (un enlace), cerrarla no saca de la lista (QA H25)', async () => {
+    const { router } = renderAt(`/lists/casa?item=${ID.grifo}`, { casa: [grifo] })
+
+    const sheet = await screen.findByRole('dialog', { name: /Detalle de «Arreglar el grifo/ })
+    fireEvent.keyDown(sheet, { key: 'Escape' })
+
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({})
+    })
+    expect(router.state.location.pathname).toBe('/lists/casa')
   })
 
   it('cada campo se guarda solo: prioridad al tocarla, título al salir del campo', async () => {

@@ -36,6 +36,27 @@ describe('App shell (móvil)', () => {
     expect(navs.map((nav) => nav.getAttribute('aria-label'))).toEqual(['Información legal'])
   })
 
+  it('lo primero del tabulador es «Saltar al contenido», que lleva al contenido (QA H31)', async () => {
+    const user = userEvent.setup()
+    renderRoute('/today', { session: fakeSession() })
+
+    await screen.findByRole('navigation', { name: 'Principal' })
+    await user.tab()
+    const skip = screen.getByRole('link', { name: 'Saltar al contenido' })
+    expect(skip).toHaveFocus()
+    expect(skip).toHaveAttribute('href', '#contenido')
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'contenido')
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('el acceso tiene su contenido principal (QA H30)', async () => {
+    renderRoute('/login')
+
+    const main = await screen.findByRole('main')
+    expect(within(main).getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
+  })
+
   it('el selector de apariencia cambia la clase del documento', async () => {
     const user = userEvent.setup()
     renderRoute('/profile', { session: fakeSession() })

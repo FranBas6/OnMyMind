@@ -13,11 +13,14 @@ import { cn } from '@/lib/utils'
 export function KeyboardSheetContent({
   title,
   className,
+  onCloseAutoFocus,
   children,
 }: {
   /** Para lectores de pantalla (la hoja no lo enseña como título). */
   title: string
   className?: string
+  /** A dónde vuelve el foco al cerrarla (por defecto, lo que tenía antes, según Radix). */
+  onCloseAutoFocus?: (event: Event) => void
   children: ReactNode
 }) {
   const keyboard = useKeyboardInset()
@@ -28,6 +31,7 @@ export function KeyboardSheetContent({
       onOpenAutoFocus={(event) => {
         event.preventDefault()
       }}
+      onCloseAutoFocus={onCloseAutoFocus}
       style={{ bottom: keyboard }}
       className={cn(
         'fixed inset-x-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-[28px] bg-card px-[22px] pt-2.5 text-foreground shadow-sheet outline-none',

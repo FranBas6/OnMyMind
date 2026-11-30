@@ -56,7 +56,7 @@ export function SidebarSearchField() {
           onClick={() => {
             void navigate({ to: '/search', search: {}, replace: true }).then(focusSearchField)
           }}
-          className="grid size-[18px] place-items-center rounded-full bg-control text-white outline-none hover:bg-subtle-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="relative grid size-[18px] place-items-center rounded-full bg-control text-white outline-none before:absolute before:-inset-1.5 before:content-[''] hover:bg-subtle-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <X aria-hidden className="size-2.5" strokeWidth={3} />
         </button>

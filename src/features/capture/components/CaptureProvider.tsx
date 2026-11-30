@@ -23,6 +23,7 @@ import {
 import { useLists, type List } from '@/features/lists'
 import { useProfile } from '@/features/profile'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useReturnFocus } from '@/hooks/useReturnFocus'
 import { showUndoToast } from '@/lib/undoToast'
 
 import { CaptureContext, type CaptureApi, type OpenCaptureOptions } from '../captureContext'
@@ -66,8 +67,13 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
     session: 0,
   })
 
+  // Al cerrarla, el foco vuelve a quien la abrió («¿Qué tienes en mente?», el +), no a `BODY`: el
+  // campo se enfoca solo antes de que Radix apunte de dónde venía (QA H26).
+  const returnFocus = useReturnFocus(state.open)
+
   const open = useCallback(
     (options?: OpenCaptureOptions) => {
+      returnFocus.remember()
       const match = LIST_PATH.exec(pathname)
       const originId = match?.[2] ?? match?.[1]
       setState((current) => ({
@@ -77,7 +83,7 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
         session: current.session + 1,
       }))
     },
-    [pathname],
+    [pathname, returnFocus],
   )
   const close = useCallback(() => {
     setState((current) => ({ ...current, open: false }))
@@ -191,13 +197,19 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
               onOpenAutoFocus={(event) => {
                 event.preventDefault()
               }}
+              onCloseAutoFocus={returnFocus.onCloseAutoFocus}
               className="fixed top-[120px] left-1/2 z-50 w-[720px] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-3xl border border-border bg-card px-6 pt-[22px] pb-5 text-foreground shadow-dialog outline-none"
             >
               <Dialog.Title className="sr-only">Captura rápida</Dialog.Title>
               {form}
             </Dialog.Content>
           ) : (
-            <KeyboardSheetContent title="Captura rápida">{form}</KeyboardSheetContent>
+            <KeyboardSheetContent
+              title="Captura rápida"
+              onCloseAutoFocus={returnFocus.onCloseAutoFocus}
+            >
+              {form}
+            </KeyboardSheetContent>
           )}
         </Dialog.Portal>
       </Dialog.Root>

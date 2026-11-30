@@ -193,6 +193,36 @@ describe('acciones sobre listas', () => {
     expect(api.deleteList).toHaveBeenCalledWith('casa')
   })
 
+  it('al cancelar el borrado, el foco vuelve a las opciones de la lista (QA H26)', async () => {
+    const user = userEvent.setup()
+    renderHome({ desktop: true })
+
+    const options = await screen.findByRole('button', { name: 'Opciones de «Casa»' })
+    await user.click(options)
+    await user.click(await screen.findByRole('menuitem', { name: 'Borrar' }))
+    await screen.findByRole('alertdialog', { name: '¿Borrar «Casa»?' })
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => {
+      expect(options).toHaveFocus()
+    })
+  })
+
+  it('tras borrarla, el foco va al contenido, no se pierde (QA H26)', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.deleteList).mockResolvedValue()
+    renderHome({ desktop: true })
+
+    await user.click(await screen.findByRole('button', { name: 'Opciones de «Casa»' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Borrar' }))
+    const confirm = await screen.findByRole('alertdialog', { name: '¿Borrar «Casa»?' })
+    await user.click(within(confirm).getByRole('button', { name: 'Borrar' }))
+
+    await waitFor(() => {
+      expect(document.activeElement).not.toBe(document.body)
+    })
+  })
+
   it('archivadas: sección colapsada que se despliega con «Desarchivar»', async () => {
     const user = userEvent.setup()
     vi.mocked(api.unarchiveList).mockResolvedValue()

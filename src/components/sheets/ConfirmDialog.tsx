@@ -2,6 +2,7 @@ import { AlertDialog } from 'radix-ui'
 import type { ReactNode } from 'react'
 
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useReturnFocus } from '@/hooks/useReturnFocus'
 import { cn } from '@/lib/utils'
 
 interface ConfirmDialogProps {
@@ -32,12 +33,15 @@ export function ConfirmDialog({
   icon,
 }: ConfirmDialogProps) {
   const isDesktop = useMediaQuery('(min-width: 768px)')
+  // Al cerrar, el foco vuelve a quien la abrió (el ··· de la lista), no a `BODY` (QA H26).
+  const returnFocus = useReturnFocus(open)
 
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-scrim" />
         <AlertDialog.Content
+          onCloseAutoFocus={returnFocus.onCloseAutoFocus}
           className={cn(
             'fixed z-50 flex flex-col bg-background text-foreground outline-none',
             isDesktop

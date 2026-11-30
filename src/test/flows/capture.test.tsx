@@ -332,6 +332,22 @@ describe('captura rápida', () => {
     })
   })
 
+  it('al cerrarla con Escape, el foco vuelve al botón que la abrió (QA H26)', async () => {
+    const user = userEvent.setup()
+    setDesktop(true)
+    renderAt('/')
+
+    const button = await screen.findByRole('button', { name: /¿Qué tienes en mente\?/ })
+    await user.click(button)
+    await captureDialog()
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Captura rápida' })).not.toBeInTheDocument()
+    })
+    expect(button).toHaveFocus()
+  })
+
   it('/add?text= abre la captura con el texto y deja la URL en Inicio', async () => {
     const { router } = renderAt('/add?text=renovar%20DNI')
 

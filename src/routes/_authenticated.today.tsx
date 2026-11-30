@@ -13,6 +13,7 @@ import {
   TodayView,
   todayQueryOptions,
 } from '@/features/today'
+import { useStackedOpen } from '@/hooks/useStackedOpen'
 
 /**
  * `?item=<id>` abre el detalle de un ítem sin salir de Hoy, como en el detalle de lista.
@@ -57,12 +58,15 @@ export const Route = createFileRoute('/_authenticated/today')({
 function TodayPage() {
   const { item, day } = Route.useSearch()
   const navigate = Route.useNavigate()
-  // Como en el detalle de lista: abrir y cerrar el detalle no apila historial.
-  const openItem = useCallback(
-    (itemId: string | undefined) => {
-      void navigate({ search: (search) => ({ ...search, item: itemId }), replace: true })
-    },
-    [navigate],
+  // Como en el detalle de lista: abrir apila y «atrás» cierra; de un ítem a otro, no (QA H25).
+  const openItem = useStackedOpen(
+    item,
+    useCallback(
+      (itemId: string | undefined, replace: boolean) => {
+        void navigate({ search: (search) => ({ ...search, item: itemId }), replace })
+      },
+      [navigate],
+    ),
   )
   // Cambiar de día sí lo apila, para que «atrás» vuelva al de antes. Hoy va sin `?day=`.
   const selectDay = useCallback(

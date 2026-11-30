@@ -14,6 +14,7 @@ import {
 } from '@/features/lists'
 import { getUnlocked } from '@/features/private'
 import { GoneList } from '@/features/sharing'
+import { useStackedOpen } from '@/hooks/useStackedOpen'
 
 /**
  * `?item=` abre el detalle de algo de dentro, como en la lista; `?rename=` entra con el nombre de
@@ -92,11 +93,15 @@ function SublistScreen({ list }: { list: List }) {
   const items = useItems(listId)
   const openSublist = useOpenSublist(listId)
 
-  const openItem = useCallback(
-    (itemId: string | undefined) => {
-      void navigate({ search: { item: itemId }, replace: true })
-    },
-    [navigate],
+  // Como en la lista: abrir apila y «atrás» cierra (QA H25).
+  const openItem = useStackedOpen(
+    item,
+    useCallback(
+      (itemId: string | undefined, replace: boolean) => {
+        void navigate({ search: { item: itemId }, replace })
+      },
+      [navigate],
+    ),
   )
 
   const compare = useCallback(

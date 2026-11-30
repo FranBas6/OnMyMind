@@ -148,7 +148,7 @@ export function AppSection() {
         type="button"
         disabled={!online || pwa.checking}
         onClick={pwa.checkForUpdate}
-        className="mt-2.5 rounded-lg px-1 text-[13px] font-semibold text-primary outline-none hover:text-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-subtle-foreground"
+        className="mt-1 min-h-8 rounded-lg px-1 py-1.5 text-[13px] font-semibold text-primary outline-none hover:text-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-subtle-foreground"
       >
         {pwa.checking ? 'Buscando actualización…' : 'Buscar actualización'}
       </button>

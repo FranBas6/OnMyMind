@@ -29,9 +29,12 @@ export function AuthLayout({ children, footer, banner }: AuthLayoutProps) {
           )}
         </header>
 
-        {banner}
+        {/* El contenido de la página (QA H30): sin `display` propio, para no tocar el reparto. */}
+        <main className="contents">
+          {banner}
 
-        {children}
+          {children}
+        </main>
 
         {footer && (
           <footer className="mt-auto text-center text-[13px] text-muted-foreground md:mt-3">

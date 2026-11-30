@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react'
 
 import { Fab } from '@/components/controls/Fab'
 import { OfflineBanner } from '@/components/feedback/OfflineBanner'
+import { MAIN_CONTENT_ID } from '@/components/layout/mainContent'
+import { SkipLink } from '@/components/layout/SkipLink'
 import { useCapture } from '@/features/capture'
 import { useLayoutMode } from '@/hooks/useLayoutMode'
 import { cn } from '@/lib/utils'
@@ -51,11 +53,12 @@ export function AppShell({ children }: AppShellProps) {
     return (
       <LayoutWidthsContext value={widths}>
         <SidePanelContext value={panel}>
+          <SkipLink />
           <div className="grid min-h-dvh grid-cols-[72px_minmax(0,1fr)] bg-background text-foreground">
             <div className="sticky top-0 h-dvh">
               <CompactSidebar />
             </div>
-            <main className="min-w-0 px-8 py-8">
+            <main id={MAIN_CONTENT_ID} tabIndex={-1} className="min-w-0 px-8 py-8 outline-none">
               <div className={cn('mx-auto w-full', wide ? 'max-w-[880px]' : 'max-w-[760px]')}>
                 {children}
               </div>
@@ -71,6 +74,7 @@ export function AppShell({ children }: AppShellProps) {
     return (
       <LayoutWidthsContext value={widths}>
         <SidePanelContext value={panel}>
+          <SkipLink />
           <div
             className="grid min-h-dvh bg-background text-foreground"
             style={{ gridTemplateColumns: `${String(widths.sidebar)}px minmax(0,1fr) auto` }}
@@ -89,7 +93,7 @@ export function AppShell({ children }: AppShellProps) {
                 }}
               />
             </div>
-            <main className="min-w-0 px-12 py-9">
+            <main id={MAIN_CONTENT_ID} tabIndex={-1} className="min-w-0 px-12 py-9 outline-none">
               <div className={cn('mx-auto w-full', wide ? 'max-w-[880px]' : 'max-w-[760px]')}>
                 {children}
               </div>
@@ -103,13 +107,16 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <SkipLink />
       {/*
         Abajo: barra de 56 px + indicador de inicio + aire para el FAB (1.10). Con campo de añadir,
         solo la barra: el campo va pegado encima (sticky) y la columna ocupa toda la altura.
       */}
       <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
         className={cn(
-          'pt-[calc(env(safe-area-inset-top)+0.75rem)] pr-[max(env(safe-area-inset-right),1.25rem)] pl-[max(env(safe-area-inset-left),1.25rem)]',
+          'pt-[calc(env(safe-area-inset-top)+0.75rem)] pr-[max(env(safe-area-inset-right),1.25rem)] pl-[max(env(safe-area-inset-left),1.25rem)] outline-none',
           addBar
             ? 'flex min-h-dvh flex-col pb-[calc(env(safe-area-inset-bottom)+3.5rem)]'
             : 'pb-[calc(env(safe-area-inset-bottom)+7rem)]',

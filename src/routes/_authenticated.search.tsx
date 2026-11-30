@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { archivedListsQueryOptions, listsQueryOptions } from '@/features/lists'
 import { allItemsQueryOptions, SearchView } from '@/features/search'
+import { useStackedOpen } from '@/hooks/useStackedOpen'
 
 /**
  * `?q=` precarga la búsqueda (un enlace o el campo del sidebar); `?item=` abre un resultado en su
@@ -47,11 +48,15 @@ function SearchPage() {
     },
     [navigate],
   )
-  const openItem = useCallback(
-    (itemId: string | undefined) => {
-      void navigate({ search: (previous) => ({ ...previous, item: itemId }), replace: true })
-    },
-    [navigate],
+  // Abrir apila y «atrás» cierra (QA H25).
+  const openItem = useStackedOpen(
+    item,
+    useCallback(
+      (itemId: string | undefined, replace: boolean) => {
+        void navigate({ search: (previous) => ({ ...previous, item: itemId }), replace })
+      },
+      [navigate],
+    ),
   )
   return (
     <SearchView query={q ?? ''} onQueryChange={setQuery} openItemId={item} onOpenItem={openItem} />

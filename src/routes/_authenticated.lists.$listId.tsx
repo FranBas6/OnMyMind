@@ -14,6 +14,7 @@ import {
 } from '@/features/lists'
 import { getUnlocked } from '@/features/private'
 import { GoneList } from '@/features/sharing'
+import { useStackedOpen } from '@/hooks/useStackedOpen'
 
 /**
  * `?item=<id>` abre el detalle de un ítem (04 §Rutas): un enlace directo o, en fase 2, una
@@ -60,13 +61,16 @@ function ListDetailPage() {
   const lists = useLists()
   const hiddenIds = useHiddenListIds()
 
-  // Abrir y cerrar el detalle cambia la URL sin apilar historial: pasar de un ítem a otro en el
-  // panel de escritorio no llena el botón «atrás».
-  const openItem = useCallback(
-    (itemId: string | undefined) => {
-      void navigate({ search: { item: itemId }, replace: true })
-    },
-    [navigate],
+  // Abrir el detalle apila historial y «atrás» lo cierra; pasar de un ítem a otro en el panel de
+  // escritorio no lo llena (QA H25).
+  const openItem = useStackedOpen(
+    item,
+    useCallback(
+      (itemId: string | undefined, replace: boolean) => {
+        void navigate({ search: { item: itemId }, replace })
+      },
+      [navigate],
+    ),
   )
   const openSublist = useOpenSublist(listId)
 
