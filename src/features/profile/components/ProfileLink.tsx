@@ -8,12 +8,29 @@ import { ProfileAvatar } from './ProfileAvatar'
 
 /**
  * Pie del sidebar (diseño 09, D1): tu avatar y tu nombre, que abren Perfil. Se marca en índigo
- * estando en él. Es, con el avatar de Inicio, la entrada a Perfil en escritorio.
+ * estando en él. Es, con el avatar de Inicio, la entrada a Perfil en escritorio. Plegado (la barra
+ * de iconos de 768–1099 px, QA H45), solo el avatar.
  */
-export function ProfileLink() {
+export function ProfileLink({ compact = false }: { compact?: boolean }) {
   const profile = useProfile()
   const active = useRouterState({ select: (state) => state.location.pathname === '/profile' })
   const name = profile.data?.displayName ?? ''
+
+  if (compact) {
+    return (
+      <Link
+        to="/profile"
+        aria-label="Perfil"
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'grid size-12 place-items-center rounded-[14px] border bg-card outline-none hover:border-control focus-visible:ring-[3px] focus-visible:ring-ring/50',
+          active ? 'border-primary' : 'border-border',
+        )}
+      >
+        <ProfileAvatar name={name} size="sm" />
+      </Link>
+    )
+  }
 
   return (
     <Link

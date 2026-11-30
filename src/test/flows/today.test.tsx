@@ -115,7 +115,8 @@ function setDesktop(on: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn((query: string) => ({
-      matches: on && query.includes('min-width: 768px'),
+      // Escritorio ancho: cumple los dos cortes, 768 y 1100 px (QA H45).
+      matches: on && query.includes('min-width'),
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -280,6 +281,62 @@ describe('Hoy', () => {
     const accesses = await screen.findByRole('navigation', { name: 'Accesos' })
     await waitFor(() => {
       expect(within(accesses).getByRole('link', { name: /Hoy/ })).toHaveTextContent('Hoy3')
+    })
+  })
+})
+
+/** Ancho intermedio, 768–1099 px (un iPad en vertical): cumple 768 y no 1100 (QA H45). */
+function setCompact() {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn((query: string) => ({
+      matches: query.includes('min-width: 768px'),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+}
+
+describe('ancho intermedio, 768–1099 px (QA H45)', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    setCompact()
+  })
+  afterEach(() => {
+    setDesktop(false)
+  })
+
+  it('la barra se pliega a iconos con su nombre, y Hoy lleva la tira de la semana', async () => {
+    renderToday([grifo])
+
+    const accesses = await screen.findByRole('navigation', { name: 'Accesos' })
+    expect(within(accesses).getByRole('link', { name: 'Buscar' })).toBeInTheDocument()
+    expect(within(accesses).getByRole('link', { name: /^Hoy/ })).toBeInTheDocument()
+    const myLists = screen.getByRole('navigation', { name: 'Mis listas' })
+    expect(within(myLists).getAllByRole('link').length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: '¿Qué tienes en mente?' })).toBeInTheDocument()
+    // Sin el nombre escrito al lado, ni el mes en una tercera columna: la tira de la semana.
+    expect(screen.queryByText('Mis listas')).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: 'Calendario' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: /^Semana del / })).toBeInTheDocument()
+  })
+
+  it('la ficha sale por encima, y tocar el fondo la cierra', async () => {
+    const user = userEvent.setup()
+    const { router } = renderToday([grifo], `/today?item=${grifo.id}`)
+
+    const panel = await screen.findByRole('region', { name: /Detalle de «Arreglar el grifo/ })
+    expect(panel).toBeInTheDocument()
+    const backdrop = document.querySelector('[data-overlay] > [aria-hidden="true"].fixed')
+    if (!backdrop) throw new Error('Sin fondo detrás de la ficha')
+    await user.click(backdrop)
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({})
     })
   })
 })

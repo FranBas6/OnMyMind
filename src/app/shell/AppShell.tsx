@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { Fab } from '@/components/controls/Fab'
 import { OfflineBanner } from '@/components/feedback/OfflineBanner'
 import { useCapture } from '@/features/capture'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useLayoutMode } from '@/hooks/useLayoutMode'
 import { cn } from '@/lib/utils'
 
 import { BottomNav } from './BottomNav'
@@ -14,7 +14,7 @@ import {
   useLayoutWidthsState,
 } from '@/components/layout/layoutWidths'
 import { ResizeHandle } from '@/components/layout/ResizeHandle'
-import { Sidebar } from './Sidebar'
+import { CompactSidebar, Sidebar } from './Sidebar'
 import { SidePanelContext } from '@/components/layout/sidePanel'
 
 interface AppShellProps {
@@ -29,9 +29,13 @@ interface AppShellProps {
  * (el detalle de lista pega su campo encima). Se pinta solo una de las dos
  * navegaciones para no duplicar enlaces en el DOM ni en el orden de tabulación. En escritorio hay
  * una tercera columna, vacía salvo cuando una pantalla abre ahí su panel lateral (`sidePanel.ts`).
+ *
+ * En el ancho intermedio (768–1099 px, QA H45) la barra lateral se pliega a iconos de 72 px y el
+ * hueco del panel deja de ser una columna: se pone encima de la pantalla, pegado a la derecha, y
+ * lo que se abre ahí (la ficha) lleva su propio fondo oscuro detrás (06 §Layout).
  */
 export function AppShell({ children }: AppShellProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)')
+  const mode = useLayoutMode()
   const wide = useMatches({ select: (matches) => matches.some((match) => match.staticData.wide) })
   const addBar = useMatches({
     select: (matches) => matches.some((match) => match.staticData.addBar),
@@ -43,7 +47,27 @@ export function AppShell({ children }: AppShellProps) {
   const capture = useCapture()
   const widths = useLayoutWidthsState()
 
-  if (isDesktop) {
+  if (mode === 'compact') {
+    return (
+      <LayoutWidthsContext value={widths}>
+        <SidePanelContext value={panel}>
+          <div className="grid min-h-dvh grid-cols-[72px_minmax(0,1fr)] bg-background text-foreground">
+            <div className="sticky top-0 h-dvh">
+              <CompactSidebar />
+            </div>
+            <main className="min-w-0 px-8 py-8">
+              <div className={cn('mx-auto w-full', wide ? 'max-w-[880px]' : 'max-w-[760px]')}>
+                {children}
+              </div>
+            </main>
+          </div>
+          <div ref={setPanel} data-overlay className="fixed top-0 right-0 z-40 h-dvh" />
+        </SidePanelContext>
+      </LayoutWidthsContext>
+    )
+  }
+
+  if (mode === 'desktop') {
     return (
       <LayoutWidthsContext value={widths}>
         <SidePanelContext value={panel}>

@@ -5,6 +5,7 @@ import { BottomSheet } from '@/components/sheets/BottomSheet'
 import { PANEL_WIDTH, useLayoutWidths } from '@/components/layout/layoutWidths'
 import { ResizeHandle } from '@/components/layout/ResizeHandle'
 import { useSidePanel } from '@/components/layout/sidePanel'
+import { useLayoutMode } from '@/hooks/useLayoutMode'
 
 import type { Item } from '../types'
 import { ItemDetail, type ItemDetailProps } from './ItemDetail'
@@ -51,6 +52,9 @@ export function ItemSheet({ item, ...props }: ItemSheetProps) {
 function DesktopPanel({ item, ...props }: ItemDetailProps) {
   const { onClose } = props
   const widths = useLayoutWidths()
+  // En el ancho intermedio la ficha va por encima de la lista (QA H45): con un fondo oscuro que la
+  // cierra al tocarlo, y sin pasar de lo que deja la barra plegada.
+  const overlay = useLayoutMode() === 'compact'
 
   // Escape cierra el panel, salvo que venga de un menú, popover o diálogo abierto encima: esos
   // se cierran solos con su propio Escape.
@@ -70,25 +74,39 @@ function DesktopPanel({ item, ...props }: ItemDetailProps) {
   }, [onClose])
 
   return (
-    <div className="relative h-dvh" style={{ width: widths.panel }}>
-      {/* Su borde izquierdo se arrastra (Fran, 2026-11-16): fuera del scroll, para que no se mueva. */}
-      <ResizeHandle
-        label="Ancho del panel de detalle"
-        edge="start"
-        value={widths.panel}
-        min={PANEL_WIDTH.min}
-        max={widths.panelMax}
-        onChange={widths.setPanel}
-        onReset={() => {
-          widths.setPanel(PANEL_WIDTH.initial)
+    <>
+      {overlay && (
+        <div
+          aria-hidden
+          onClick={onClose}
+          className="fixed inset-0 -z-10 animate-in bg-black/30 fade-in-0"
+        />
+      )}
+      <div
+        className="relative h-dvh"
+        style={{
+          width: overlay ? `min(${String(widths.panel)}px, calc(100vw - 72px))` : widths.panel,
         }}
-      />
-      <section
-        aria-label={`Detalle de «${item.title}»`}
-        className="h-dvh w-full overflow-y-auto border-l border-border bg-card px-7 pt-6 pb-7 shadow-panel"
       >
-        <ItemDetail key={item.id} item={item} {...props} />
-      </section>
-    </div>
+        {/* Su borde izquierdo se arrastra (Fran, 2026-11-16): fuera del scroll, para que no se mueva. */}
+        <ResizeHandle
+          label="Ancho del panel de detalle"
+          edge="start"
+          value={widths.panel}
+          min={PANEL_WIDTH.min}
+          max={widths.panelMax}
+          onChange={widths.setPanel}
+          onReset={() => {
+            widths.setPanel(PANEL_WIDTH.initial)
+          }}
+        />
+        <section
+          aria-label={`Detalle de «${item.title}»`}
+          className="h-dvh w-full overflow-y-auto border-l border-border bg-card px-7 pt-6 pb-7 shadow-panel"
+        >
+          <ItemDetail key={item.id} item={item} {...props} />
+        </section>
+      </div>
+    </>
   )
 }

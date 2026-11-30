@@ -127,7 +127,8 @@ function setDesktop(on: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn((query: string) => ({
-      matches: on && query.includes('min-width: 768px'),
+      // Escritorio ancho: cumple los dos cortes, 768 y 1100 px (QA H45).
+      matches: on && query.includes('min-width'),
       media: query,
       onchange: null,
       addListener: vi.fn(),

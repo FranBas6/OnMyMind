@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useSidePanel } from '@/components/layout/sidePanel'
 import { ItemWorkspace, ListScope, useLingering } from '@/features/items'
+import { useLayoutMode } from '@/hooks/useLayoutMode'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatHeaderDate } from '@/lib/dates/date'
 import { OFFLINE_MESSAGE } from '@/lib/query/errors'
@@ -54,6 +55,9 @@ interface TodayViewProps {
  */
 export function TodayView({ day, onSelectDay, openItemId, onOpenItem }: TodayViewProps) {
   const isDesktop = useMediaQuery('(min-width: 768px)')
+  // El mes al lado solo cabe con la barra lateral entera; en el ancho intermedio (768–1099 px),
+  // la tira de la semana bajo el título, como en el móvil (QA H45).
+  const monthAside = useLayoutMode() === 'desktop'
   const panel = useSidePanel()
   const { lingering, hold } = useLingering(LINGER_MS)
   const today = useCurrentDay()
@@ -83,7 +87,7 @@ export function TodayView({ day, onSelectDay, openItemId, onOpenItem }: TodayVie
             title={dayTitle(selected, today)}
             trailing={isDesktop && <DayArrows selected={selected} onSelectDay={onSelectDay} />}
           />
-          {!isDesktop && <DayStrip {...calendar} />}
+          {!monthAside && <DayStrip {...calendar} />}
         </div>
 
         {query.isPending && query.fetchStatus === 'paused' && (
@@ -127,7 +131,7 @@ export function TodayView({ day, onSelectDay, openItemId, onOpenItem }: TodayVie
           ))
         )}
       </div>
-      {isDesktop &&
+      {monthAside &&
         panel &&
         openItemId === undefined &&
         createPortal(<DayAside {...calendar} />, panel)}

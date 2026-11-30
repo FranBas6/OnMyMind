@@ -1,7 +1,7 @@
 import { useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Link, useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
-import { Archive, Inbox, Plus, Sun, type LucideIcon } from 'lucide-react'
+import { Archive, Inbox, Plus, Search, Sun, type LucideIcon } from 'lucide-react'
 import { useEffect, type ReactNode, type SyntheticEvent } from 'react'
 
 import { ListIcon } from '@/features/lists'
@@ -22,6 +22,7 @@ import { focusSearchField, SidebarSearchField } from '@/features/search'
 import { useTodayCount } from '@/features/today'
 import { SidebarSharedIcon } from '@/features/sharing'
 import { OfflineBanner } from '@/components/feedback/OfflineBanner'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { shortcutKey } from '@/lib/device/device'
 
@@ -151,6 +152,179 @@ export function Sidebar() {
         <ProfileLink />
       </div>
     </aside>
+  )
+}
+
+/**
+ * La barra plegada de los anchos intermedios, 768–1099 px (06 §Layout, «Ancho intermedio»; QA
+ * H45): iconos de 72 px con su nombre en un *tooltip* al pasar el ratón o con el teclado. Arriba la
+ * marca, la captura, Buscar, «En mente» y «Hoy» con lo que tienen; después cada lista con su
+ * cuadrado; abajo «Nueva lista» y tu avatar. Sin arrastrar listas ni las archivadas: eso, en la
+ * barra entera o en Inicio.
+ */
+export function CompactSidebar() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const lists = useLists()
+  const { openCreate } = useListActions()
+  const capture = useCapture()
+  const todayCount = useTodayCount()
+  const inbox = lists.data?.inbox
+  useSearchShortcut()
+
+  return (
+    <aside className="sticky top-0 flex h-dvh w-[72px] flex-col items-center gap-3 overflow-y-auto border-r border-border-soft bg-secondary py-5">
+      <IconTip label="Inicio">
+        <Link
+          to="/"
+          aria-label="OnMyMind, Inicio"
+          className="grid size-11 place-items-center rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <img src="/logos/svg/omm-mark.svg" alt="" className="size-7 dark:hidden" />
+          <img src="/logos/svg/omm-mark-dark.svg" alt="" className="hidden size-7 dark:block" />
+        </Link>
+      </IconTip>
+
+      <IconTip label={`¿Qué tienes en mente? (${shortcutKey()}⇧␣)`}>
+        <button
+          type="button"
+          aria-label="¿Qué tienes en mente?"
+          onClick={() => {
+            capture.open()
+          }}
+          className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-primary text-primary-foreground shadow-fab outline-none hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Plus aria-hidden className="size-5" strokeWidth={2.4} />
+        </button>
+      </IconTip>
+
+      <nav aria-label="Accesos" className="flex flex-col items-center gap-1">
+        <CompactLink
+          to="/search"
+          label="Buscar"
+          tip={`Buscar (${shortcutKey()}K)`}
+          icon={Search}
+          active={isDestinationActive('/search', pathname)}
+        />
+        {inbox && (
+          <CompactLink
+            to="/lists/$listId"
+            params={{ listId: inbox.id }}
+            label={inbox.name}
+            icon={Inbox}
+            active={pathname === `/lists/${inbox.id}`}
+            count={waitingCount(inbox)}
+          />
+        )}
+        <CompactLink
+          to="/today"
+          label="Hoy"
+          icon={Sun}
+          active={isDestinationActive('/today', pathname)}
+          count={todayCount}
+        />
+      </nav>
+
+      <div aria-hidden className="h-px w-8 shrink-0 bg-border-soft" />
+
+      <nav aria-label="Mis listas" className="flex flex-col items-center gap-1">
+        {lists.data?.lists.map((list) => {
+          const active =
+            pathname === `/lists/${list.id}` || pathname.startsWith(`/lists/${list.id}/`)
+          return (
+            <IconTip key={list.id} label={list.name}>
+              <Link
+                to="/lists/$listId"
+                params={{ listId: list.id }}
+                aria-label={list.name}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'relative grid size-11 place-items-center rounded-xl outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                  active && 'bg-card',
+                )}
+              >
+                <ListIcon name={list.name} color={list.color} icon={list.icon} size="side" />
+                {list.counters.pending > 0 && <CompactBadge value={list.counters.pending} />}
+              </Link>
+            </IconTip>
+          )
+        })}
+      </nav>
+
+      <div className="mt-auto flex flex-col items-center gap-2 pt-2">
+        <IconTip label="Nueva lista">
+          <button
+            type="button"
+            aria-label="Nueva lista"
+            onClick={() => {
+              openCreate()
+            }}
+            className="grid size-11 place-items-center rounded-xl text-primary outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <Plus aria-hidden className="size-5" />
+          </button>
+        </IconTip>
+        <IconTip label="Perfil">
+          <span>
+            <ProfileLink compact />
+          </span>
+        </IconTip>
+      </div>
+    </aside>
+  )
+}
+
+type CompactLinkProps = (
+  | { to: '/today' | '/search'; params?: never }
+  | { to: '/lists/$listId'; params: { listId: string } }
+) & {
+  label: string
+  /** Lo que dice el *tooltip*, si es más que el nombre (el atajo de Buscar). */
+  tip?: string
+  icon: LucideIcon
+  active: boolean
+  count?: number
+}
+
+function CompactLink({ to, params, label, tip, icon: Icon, active, count }: CompactLinkProps) {
+  return (
+    <IconTip label={tip ?? label}>
+      <Link
+        {...(params ? { to, params } : { to })}
+        aria-label={count ? `${label}, ${String(count)}` : label}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'relative grid size-11 place-items-center rounded-xl outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/50',
+          active ? 'bg-card text-primary' : 'text-foreground',
+        )}
+      >
+        <Icon aria-hidden className="size-5" />
+        {count !== undefined && count > 0 && <CompactBadge value={count} />}
+      </Link>
+    </IconTip>
+  )
+}
+
+/** El número de lo pendiente, pequeño en la esquina del icono. */
+function CompactBadge({ value }: { value: number }) {
+  return (
+    <span
+      aria-hidden
+      className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] leading-none font-bold text-primary-foreground"
+    >
+      {value > 99 ? '99+' : value}
+    </span>
+  )
+}
+
+/** El nombre de un icono de la barra plegada, a la derecha. */
+function IconTip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={8}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
