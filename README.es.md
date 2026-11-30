@@ -20,7 +20,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-estricto-5A4BE6?style=flat-square&logo=typescript&logoColor=white" />
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-5A4BE6?style=flat-square&logo=supabase&logoColor=white" />
   <img alt="PWA" src="https://img.shields.io/badge/PWA-sin%20conexi%C3%B3n-5A4BE6?style=flat-square&logo=pwa&logoColor=white" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1.600%2B-5A4BE6?style=flat-square&logo=vitest&logoColor=white" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1.700%2B-5A4BE6?style=flat-square&logo=vitest&logoColor=white" />
 </p>
 
 <p align="center">
@@ -66,7 +66,7 @@ compras y eventos. La uso a diario.
   compras y eventos, y sublistas. Cada una con su color y su icono o emoji. Para decidir entre
   varias opciones, una sublista «para elegir una» con su vista «Comparar».
 - 🛒 **Compras con precio.** El precio sale de la web al pegar el enlace, con varias tiendas por
-  compra y el total de la lista. Cada mañana se vuelve a mirar solo, se guarda su histórico y
+  compra y el total de la lista. Cada mañana se vuelve a mirar solo (si la tienda lo permite), se guarda su histórico y
   avisa si baja.
 - 💸 **Pagos que se repiten.** Suscripciones y recibos con su fecha de cobro: los domiciliados se
   apuntan solos el día del cobro y los que pagas tú salen en Hoy para recordártelo. Lo que suman
@@ -103,6 +103,12 @@ compras y eventos. La uso a diario.
 - **Precios que se miran solos.** Una Edge Function programada (`pg_cron`) lee las páginas de
   producto por capas (JSON-LD, las meta de producto y de Open Graph, microdatos), guarda el
   histórico y avisa con Web Push (VAPID) cuando un precio baja.
+- **Un bot que se porta bien.** El lector de páginas siempre dice quién es, respeta el
+  `robots.txt` de cada tienda, explica en `/bot` qué lee y cómo pedir que no lo haga, y no visita
+  direcciones internas, comprobando a dónde lleva de verdad un dominio y no solo cómo se escribe.
+- **Una primera carga ligera.** Nada de lo que se carga al arrancar importa las pantallas de una
+  funcionalidad: el acceso descarga un tercio menos que la app entera, y el resto llega con cada
+  pantalla.
 - **Cobros que se apuntan solos.** Una función de PostgreSQL programada con `pg_cron` apunta
   cada cobro domiciliado con su fecha y pasa el pago al siguiente, sin que nadie abra la app; si
   lleva meses sin pasar, apunta cada uno de los que faltaban, y nunca dos veces el mismo.
@@ -128,10 +134,13 @@ compras y eventos. La uso a diario.
 - **Un código fácil de recorrer.** Organizado por funcionalidades (listas, Hoy, compartir, lo
   privado…) y, la más grande, la de los ítems, por temas: notas, eventos, compras, pagos, fotos y
   documentos, cada uno con su lógica, sus componentes y sus tests al lado.
-- **Tests a todos los niveles.** Más de 1.200 tests de la app (Vitest y Testing Library, desde el
-  punto de vista de quien la usa), más de 400 de la base (pgTAP) para RLS y las funciones SQL, y
+- **Tests a todos los niveles.** Más de 1.300 tests de la app (Vitest y Testing Library, desde el
+  punto de vista de quien la usa), más de 450 de la base (pgTAP) para RLS y las funciones SQL, y
   una pasada de punta a punta en un navegador de verdad, con la CSP, antes de cerrar cada
   sesión. Cada cambio en la base es una migración con sus tests.
+- **QA antes de lanzar.** Un testeo completo de la app (funciones, accesibilidad, seguridad,
+  rendimiento y lo legal) encontró 50 hallazgos; se arreglaron en diez lotes, cada uno probado
+  antes de integrarlo.
 - **Herramientas.** Además de las de siempre, uso asistentes de IA (Claude Code y Claude Design)
   para ir más rápido al implementar y al iterar el diseño, siempre dentro de los planes, las
   reglas y las comprobaciones de arriba.
@@ -140,7 +149,7 @@ compras y eventos. La uso a diario.
 
 | Fases | ADRs | Migraciones | Entregas de diseño | Tests de la app | Tests de la base |
 | :---: | :--: | :---------: | :----------------: | :-------------: | :--------------: |
-|   6   |  13  |     34      |         30         |      1.210      |       412        |
+|   6   |  13  |     39      |         31         |      1.302      |       457        |
 
 ## Con qué está hecha
 

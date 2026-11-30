@@ -20,7 +20,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-5A4BE6?style=flat-square&logo=typescript&logoColor=white" />
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-5A4BE6?style=flat-square&logo=supabase&logoColor=white" />
   <img alt="PWA" src="https://img.shields.io/badge/PWA-offline%20first-5A4BE6?style=flat-square&logo=pwa&logoColor=white" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1%2C600%2B-5A4BE6?style=flat-square&logo=vitest&logoColor=white" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1%2C700%2B-5A4BE6?style=flat-square&logo=vitest&logoColor=white" />
 </p>
 
 <p align="center">
@@ -67,7 +67,7 @@ side by side. The app is in Spanish; it is the one I use every day.
   between options, a «pick one» sublist with a side-by-side «Compare» view.
 - 🛒 **Purchases with prices.** The price is read from the shop page when you paste the link, a
   product can have several shops, and the list adds it all up. Every morning prices are checked
-  again on their own, the history is kept and you get a notification when one drops.
+  again on their own (where the shop allows it), the history is kept and you get a notification when one drops.
 - 💸 **Recurring payments.** Subscriptions and bills with their charge date: direct debits mark
   themselves as paid on the day, and the ones you pay yourself show up in Today as a reminder.
   What they add up to per month and per year, free trials with a reminder to cancel in time, and
@@ -103,6 +103,11 @@ side by side. The app is in Spanish; it is the one I use every day.
 - **Prices that update themselves.** A scheduled Edge Function (`pg_cron`) reads product pages
   in layers (JSON-LD, product and Open Graph meta tags, microdata), stores the history and sends Web Push
   notifications (VAPID) when a price drops.
+- **A well-behaved bot.** The page reader always identifies itself, obeys each shop's
+  `robots.txt`, explains at `/bot` what it reads and how to opt out, and refuses internal
+  addresses, checking where a domain actually resolves to, not just how it is written.
+- **A light first load.** Nothing loaded at start-up imports a feature's screens: the sign-in page
+  downloads a third less than the whole app, and the rest arrives with each screen.
 - **Charges that record themselves.** A PostgreSQL function scheduled with `pg_cron` records
   each direct-debit charge with its date and moves the payment on to the next one, without anyone
   opening the app; if months were missed it records each of them, and never the same one twice.
@@ -126,10 +131,13 @@ side by side. The app is in Spanish; it is the one I use every day.
 - **Code that is easy to find your way around.** Organised by feature (lists, Today, sharing,
   the private features…) and, for the largest one, items, by topic: notes, events, purchases,
   payments, photos and documents, each with its logic, components and tests side by side.
-- **Tested at every level.** Over 1,200 app tests (Vitest and Testing Library, written from the
-  user's point of view), over 400 database tests (pgTAP) for RLS and SQL functions, and an
+- **Tested at every level.** Over 1,300 app tests (Vitest and Testing Library, written from the
+  user's point of view), over 450 database tests (pgTAP) for RLS and SQL functions, and an
   end-to-end pass in a real browser, CSP included, before a session is closed. Every database
   change is a migration with its own tests.
+- **QA before launch.** A full test pass of the app (functionality, accessibility, security,
+  performance and legal) found 50 issues; they were fixed in ten batches, each one tested before
+  it was merged.
 - **Tools.** Besides the usual ones, I use AI assistants (Claude Code and Claude Design) to
   speed up implementation and design iterations, always within the plans, rules and checks
   above.
@@ -138,7 +146,7 @@ side by side. The app is in Spanish; it is the one I use every day.
 
 | Phases | ADRs | Migrations | Design iterations | App tests | Database tests |
 | :----: | :--: | :--------: | :---------------: | :-------: | :------------: |
-|   6    |  13  |     34     |        30         |   1,210   |      412       |
+|   6    |  13  |     39     |        31         |   1,302   |      457       |
 
 ## Tech stack
 
