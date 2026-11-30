@@ -12,6 +12,7 @@ import { destinationSummary } from '../copy'
 import {
   destinationName,
   destinationShortName,
+  canMoveBetween,
   destinationsOf,
   filterDestinations,
   listDestination,
@@ -65,9 +66,12 @@ export function MoveToList({
     ? [...(lists.data.inbox ? [lists.data.inbox] : []), ...lists.data.lists]
     : []
   // Una nota protegida no va a una lista compartida (5.7): los demás no tienen tu clave.
-  const reachable = target?.item.sealed
-    ? all.filter((list) => (shared?.get(list.id)?.length ?? 0) <= 1)
-    : all
+  // De una lista compartida de otra persona, solo a sus listas (QA, `canMoveBetween`).
+  const reachable = all.filter(
+    (list) =>
+      canMoveBetween(from, list) &&
+      !(target?.item.sealed && (shared?.get(list.id)?.length ?? 0) > 1),
+  )
   const props = { from, destinations: moveDestinations(target?.item, from, reachable, sublists) }
   const handlers = { onMove, onMoveToNewList, onClose }
 

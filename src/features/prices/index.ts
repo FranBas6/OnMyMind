@@ -1,8 +1,8 @@
 export { fetchPriceHistory, type PriceDrop } from './api'
 export { PriceHistory } from './components/PriceHistory'
 export { firstPrice, morningChange, savedCents, type MorningChange } from './history'
+export { priceMutations } from './mutations'
 export {
-  priceMutations,
   usePriceAlert,
   usePriceAlerts,
   usePriceDrops,

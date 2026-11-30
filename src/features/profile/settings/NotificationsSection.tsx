@@ -116,7 +116,7 @@ export function NotificationsSection({ isDesktop }: { isDesktop: boolean }) {
         </button>
       </>
     ) : state === 'needs-install' ? (
-      'En el iPhone, los avisos solo llegan con la app en la pantalla de inicio.'
+      'En el iPhone y el iPad, los avisos solo llegan con la app en la pantalla de inicio.'
     ) : state === 'unsupported' ? (
       'Este navegador no puede mostrar avisos. Llegan a donde los tengas activados.'
     ) : state === 'off' ? (

@@ -12,22 +12,18 @@ import {
   startOfWeek,
 } from 'date-fns'
 
+// Directo a la lógica de `items`, no por su índice: Hoy lo carga su `loader` (QA H32).
+import { occurrence, occurrencesBetween, occursOn } from '@/features/items/events/events'
+import { PRIORITY_LABELS, type Priority } from '@/features/items/fields'
 import {
-  isActiveSublistStatus,
-  isFinalStatus,
   isAutoPayment,
   isPayment,
   isRecurringPayment,
-  occurrence,
-  occurrencesBetween,
-  occursOn,
   paymentRepeatLabel,
   paymentWhen,
-  PRIORITY_LABELS,
-  type Completion,
-  type Item,
-  type Priority,
-} from '@/features/items'
+} from '@/features/items/payments/payments'
+import { isActiveSublistStatus, isFinalStatus } from '@/features/items/status'
+import type { Completion, Item } from '@/features/items/types'
 import type { List } from '@/features/lists'
 
 /**

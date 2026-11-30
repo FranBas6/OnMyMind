@@ -1,4 +1,5 @@
-import { ITEM_COLUMNS, mapItemRow, type Item } from '@/features/items'
+import { ITEM_COLUMNS, mapItemRow } from '@/features/items/schemas'
+import type { Item } from '@/features/items/types'
 import { supabase } from '@/lib/supabase/client'
 
 /**

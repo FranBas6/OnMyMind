@@ -68,8 +68,8 @@ function renderProfile(token: string | null) {
 
 const openSheet = async (user: ReturnType<typeof userEvent.setup>) => {
   const section = await screen.findByRole('region', { name: 'Calendario' })
-  await user.click(within(section).getByRole('button', { name: /Calendario del iPhone/ }))
-  return screen.findByRole('dialog', { name: 'Calendario del iPhone' })
+  await user.click(within(section).getByRole('button', { name: /Añadir a tu calendario/ }))
+  return screen.findByRole('dialog', { name: 'Añadir a tu calendario' })
 }
 
 describe('Perfil · Calendario del iPhone (3.7, diseño 21)', () => {
@@ -93,7 +93,9 @@ describe('Perfil · Calendario del iPhone (3.7, diseño 21)', () => {
     const section = await screen.findByRole('region', { name: 'Calendario' })
     expect(await within(section).findByText('Enlace activo')).toBeInTheDocument()
     expect(
-      within(section).getByText('Tus eventos en el Calendario, solo para ver.'),
+      within(section).getByText(
+        'Tus eventos en el Calendario de tu iPhone, iPad o Mac, solo para ver.',
+      ),
     ).toBeInTheDocument()
 
     const sheet = await openSheet(user)

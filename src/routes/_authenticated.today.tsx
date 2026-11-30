@@ -4,15 +4,12 @@ import { isSameDay } from 'date-fns'
 import { useCallback } from 'react'
 import { z } from 'zod'
 
-import { listsQueryOptions } from '@/features/lists'
-import {
-  dayKey,
-  daysQueryOptions,
-  parseDayKey,
-  stripMonth,
-  TodayView,
-  todayQueryOptions,
-} from '@/features/today'
+// Lo que usa el `loader` va directo a la lógica (QA H32): el índice de una feature arrastra toda
+// su interfaz, y lo del `loader` no se parte con la pantalla: lo cargaría hasta el acceso.
+import { listsQueryOptions } from '@/features/lists/queries'
+import { TodayView } from '@/features/today'
+import { daysQueryOptions, todayQueryOptions } from '@/features/today/queries'
+import { dayKey, parseDayKey, stripMonth } from '@/features/today/today'
 import { useStackedOpen } from '@/hooks/useStackedOpen'
 
 /**

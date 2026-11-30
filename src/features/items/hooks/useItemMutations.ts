@@ -1,7 +1,7 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import type { List } from '@/features/lists'
+import type { KindTotals, List } from '@/features/lists'
 import { errorMessage } from '@/lib/query/errors'
 import {
   durableMutation,
@@ -39,6 +39,7 @@ import { isFinalStatus, isOutOfMind } from '../status'
 import { checkedEachMorning } from '../shopping/dailyCheck'
 import { patchLink, regainCheapest, withLinks } from '../shopping/stores'
 import { countItems, type Counts } from '../sublists/sublists'
+import { kindTotals } from '../kind/kind'
 import type {
   Completion,
   Payment,
@@ -89,6 +90,30 @@ interface OptimisticChange {
    * (`countItems`, las reglas de `list_counters`): así cuadra también con las sublistas.
    */
   counters?: Record<string, Counts>
+  /**
+   * Lo mismo para cuántas hay de cada tipo (`counters.kinds`), que decide qué propone la lista: sin
+   * moverlo, una lista con dos notas recién añadidas seguía diciendo «Una lista vacía propone
+   * Nota.» hasta que llegaban los contadores del servidor (QA H06).
+   */
+  kinds?: Record<string, KindTotals>
+}
+
+/** Una cosa más (o menos, con `sign` -1) de ese tipo; las sublistas no cuentan. */
+function kindDelta(kind: Item['kind'], sign: 1 | -1): KindTotals {
+  const delta: KindTotals = { note: 0, task: 0, shopping: 0, event: 0 }
+  if (kind !== 'sublist') delta[kind] = sign
+  return delta
+}
+
+function kindsDelta(before: readonly Item[], after: readonly Item[]): KindTotals {
+  const was = kindTotals(before)
+  const is = kindTotals(after)
+  return {
+    note: is.note - was.note,
+    task: is.task - was.task,
+    shopping: is.shopping - was.shopping,
+    event: is.event - was.event,
+  }
 }
 
 /** Lo que cambian los contadores de una lista entre dos versiones de sus ítems. */
@@ -120,6 +145,7 @@ async function applyOptimistic(
   }
 
   const deltas: Record<string, Counts> = { ...change.counters }
+  const kindDeltas: Record<string, KindTotals> = { ...change.kinds }
   for (const [listId, update] of Object.entries(change.items)) {
     const key = queryKeys.items.byList(listId)
     const items = queryClient.getQueryData<Item[]>(key)
@@ -128,6 +154,7 @@ async function applyOptimistic(
       const next = update(items)
       queryClient.setQueryData(key, next)
       deltas[listId] = countsDelta(items, next)
+      kindDeltas[listId] = kindsDelta(items, next)
     }
   }
   for (const [inboxId, update] of Object.entries(change.moved ?? {})) {
@@ -147,14 +174,26 @@ async function applyOptimistic(
       queryKeys.lists.all,
       snapshot.lists.map((list) => {
         const delta = deltas[list.id]
-        if (!delta) return list
+        const kinds = kindDeltas[list.id]
+        if (!delta && !kinds) return list
+        const was = list.counters.kinds
         return {
           ...list,
           counters: {
             ...list.counters,
-            pending: list.counters.pending + delta.pending,
-            done: list.counters.done + delta.done,
-            notes: list.counters.notes + delta.notes,
+            ...(delta && {
+              pending: list.counters.pending + delta.pending,
+              done: list.counters.done + delta.done,
+              notes: list.counters.notes + delta.notes,
+            }),
+            ...(kinds && {
+              kinds: {
+                note: Math.max(0, was.note + kinds.note),
+                task: Math.max(0, was.task + kinds.task),
+                shopping: Math.max(0, was.shopping + kinds.shopping),
+                event: Math.max(0, was.event + kinds.event),
+              },
+            }),
           },
         }
       }),
@@ -370,6 +409,7 @@ const createItemMutation = durableMutation(itemMutationKey('create'), (queryClie
         ],
       },
       counters: { [item.listId]: counted(item) },
+      kinds: { [item.listId]: kindDelta(item.kind, 1) },
     }),
   onError: (error, item, snapshot) => {
     rollback(
@@ -726,6 +766,7 @@ const deleteItemMutation = durableMutation(itemMutationKey('delete'), (queryClie
       items: { [item.listId]: (items) => items.filter((entry) => !gone(entry)) },
       mixed: (items) => items.filter((entry) => !gone(entry)),
       counters: { [item.listId]: negate(counted(item)) },
+      kinds: { [item.listId]: kindDelta(item.kind, -1) },
     })
   },
   onError: (error, item, snapshot) => {

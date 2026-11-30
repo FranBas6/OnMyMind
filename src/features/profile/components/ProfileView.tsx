@@ -48,7 +48,7 @@ export function ProfileView() {
       <ThemeSetting />
       {isDesktop && (
         <p className="px-1 pt-2 text-[13px] leading-[1.4] text-subtle-foreground">
-          Se guarda en tu cuenta: el iPhone y el ordenador van iguales.
+          Se guarda en tu cuenta: igual en todos tus aparatos.
         </p>
       )}
     </Section>

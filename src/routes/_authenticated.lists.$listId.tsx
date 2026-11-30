@@ -3,16 +3,13 @@ import { createFileRoute, Navigate } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import { z } from 'zod'
 
-import { itemsQueryOptions, ListDetail, useOpenSublist } from '@/features/items'
-import {
-  hiddenListIdsQueryOptions,
-  HiddenListGate,
-  listsQueryOptions,
-  useHiddenListIds,
-  useLists,
-  wasJustRemoved,
-} from '@/features/lists'
-import { getUnlocked } from '@/features/private'
+import { ListDetail, useOpenSublist } from '@/features/items'
+import { HiddenListGate, useHiddenListIds, useLists, wasJustRemoved } from '@/features/lists'
+// Lo que usa el `loader` va directo a la lógica (QA H32): el índice de una feature arrastra toda
+// su interfaz, y lo del `loader` no se parte con la pantalla: lo cargaría hasta el acceso.
+import { itemsQueryOptions } from '@/features/items/queries'
+import { hiddenListIdsQueryOptions, listsQueryOptions } from '@/features/lists/queries'
+import { getUnlocked } from '@/features/private/unlock/unlock'
 import { GoneList } from '@/features/sharing'
 import { useStackedOpen } from '@/hooks/useStackedOpen'
 

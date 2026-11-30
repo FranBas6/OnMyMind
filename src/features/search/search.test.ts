@@ -279,8 +279,24 @@ describe('textos', () => {
       resultMeta(
         item('f', 'f', { listId: 'inbox', kind: 'note', createdAt: new Date(2026, 8, 27, 9) }),
         now,
+        undefined,
+        true,
       ),
     ).toBe('Sin ordenar · ayer')
+    // Una nota en otra lista no está «sin ordenar» (QA H07).
+    expect(
+      resultMeta(item('g', 'g', { kind: 'note', createdAt: new Date(2026, 8, 27, 9) }), now),
+    ).toBe('Nota · ayer')
+  })
+
+  it('un pago pendiente dice cuándo se paga y cada cuánto, como su fila (QA H07)', () => {
+    const spotify = item('p', 'Spotify', {
+      kind: 'shopping',
+      dueAt: new Date(2026, 9, 25),
+      recurrence: 'FREQ=MONTHLY',
+      autoPay: true,
+    })
+    expect(resultMeta(spotify, now)).toBe('Se cobra el 25 oct · Cada mes')
   })
 
   it('el contador y la nota del otro filtro', () => {

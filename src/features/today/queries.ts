@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
 import { queryOptions } from '@tanstack/react-query'
 
-import { fetchCompletions } from '@/features/items'
+import { fetchCompletions } from '@/features/items/api'
 import { queryKeys } from '@/lib/query/queryKeys'
 
 import { fetchDays, fetchToday } from './api'

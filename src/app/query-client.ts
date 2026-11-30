@@ -1,10 +1,12 @@
 import { QueryClient } from '@tanstack/react-query'
 
-import { itemMutations } from '@/features/items'
-import { listMutations } from '@/features/lists'
-import { priceMutations } from '@/features/prices'
-import { profileMutations } from '@/features/profile'
-import { reminderMutations } from '@/features/reminders'
+// Directo a cada módulo de mutaciones y no por el índice de su feature (QA H32): esto se carga al
+// arrancar, también en el acceso, y el índice arrastraría toda la interfaz de la feature.
+import { itemMutations } from '@/features/items/hooks/useItemMutations'
+import { listMutations } from '@/features/lists/mutations'
+import { priceMutations } from '@/features/prices/mutations'
+import { profileMutations } from '@/features/profile/hooks/useProfileMutations'
+import { reminderMutations } from '@/features/reminders/hooks/useReminders'
 
 /**
  * Las mutaciones que se pueden enviar después de cerrar la app (2.10): su función queda registrada

@@ -57,7 +57,7 @@ describe('Perfil · App', () => {
     await user.click(screen.getByRole('button', { name: 'Buscar actualización' }))
     expect(api.checkForUpdate).toHaveBeenCalled()
     // Fuera de Safari del iPhone no hay fila de instalar.
-    expect(screen.queryByText('Instalar en el iPhone')).not.toBeInTheDocument()
+    expect(screen.queryByText('Instalar la app')).not.toBeInTheDocument()
   })
 
   it('si no se pudo comprobar, lo dice y no presume de «Al día»', () => {
@@ -92,10 +92,10 @@ describe('Perfil · App', () => {
     expect(screen.getByRole('button', { name: 'Buscar actualización' })).toBeDisabled()
   })
 
-  it('en Safari del iPhone sin instalar, «Instalar en el iPhone» abre la hoja', async () => {
+  it('en Safari del iPhone sin instalar, «Instalar la app» abre la hoja', async () => {
     const user = userEvent.setup()
     const api = renderWith(pwa({ canInstall: true }))
-    await user.click(screen.getByRole('button', { name: /Instalar en el iPhone/ }))
+    await user.click(screen.getByRole('button', { name: /Instalar la app/ }))
     expect(api.openInstall).toHaveBeenCalled()
   })
 

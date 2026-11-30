@@ -1,4 +1,4 @@
-import { ITEM_COLUMNS, mapItemRow } from '@/features/items'
+import { ITEM_COLUMNS, mapItemRow } from '@/features/items/schemas'
 import { supabase } from '@/lib/supabase/client'
 
 import { todayBounds, type TodayItem } from './today'

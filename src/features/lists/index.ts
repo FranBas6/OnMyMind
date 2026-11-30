@@ -21,7 +21,8 @@ export {
 export { filterListsByName, LIST_SEARCH_FROM } from './filterLists'
 export { useArchivedLists } from './hooks/useArchivedLists'
 export { hiddenListIds, useHiddenListIds, useHiddenLists } from './hidden/useHiddenLists'
-export { listMutations, useUpdateListView } from './hooks/useListMutations'
+export { useUpdateListView } from './hooks/useListMutations'
+export { listMutations } from './mutations'
 export { useLists, type ListsByRole } from './hooks/useLists'
 export { archivedListsQueryOptions, hiddenListIdsQueryOptions, listsQueryOptions } from './queries'
 export {

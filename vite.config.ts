@@ -47,6 +47,16 @@ export default defineConfig({
       routesDirectory: './src/routes',
       generatedRouteTree: './src/app/routeTree.gen.ts',
       autoCodeSplitting: true,
+      // También el `pendingComponent` va en el trozo de su pantalla (por defecto se queda en el
+      // principal): el esqueleto de Inicio arrastraba toda la app hasta al acceso (QA H32).
+      codeSplittingOptions: {
+        defaultBehavior: [
+          ['component'],
+          ['pendingComponent'],
+          ['errorComponent'],
+          ['notFoundComponent'],
+        ],
+      },
     }),
     react(),
     tailwindcss(),

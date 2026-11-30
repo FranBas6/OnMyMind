@@ -1,19 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback } from 'react'
-import { toast } from 'sonner'
 
 import { useCurrentUser } from '@/features/profile'
-import { errorMessage } from '@/lib/query/errors'
-import { durableMutation, useDurableMutation, WAITS_FOR_NETWORK } from '@/lib/query/mutations'
+import { useDurableMutation } from '@/lib/query/mutations'
 import { queryKeys } from '@/lib/query/queryKeys'
 
-import {
-  fetchPriceAlerts,
-  fetchPriceDrops,
-  fetchPriceHistory,
-  fetchSavings,
-  setPriceAlert,
-} from './api'
+import { fetchPriceAlerts, fetchPriceDrops, fetchPriceHistory, fetchSavings } from './api'
+import { setPriceAlertMutation } from './mutations'
 
 /**
  * El histórico de una compra. Va en la clave con el precio de ahora: al cambiar, se vuelve a
@@ -43,43 +36,6 @@ export function usePriceAlerts() {
 export function usePriceAlert(itemId: string): boolean {
   return usePriceAlerts().data?.includes(itemId) ?? false
 }
-
-interface PriceAlertChange {
-  itemId: string
-  userId: string
-  on: boolean
-}
-
-/**
- * «Avisarme si baja»: se ve al momento y, sin red, espera en la cola (2.10), también con la app
- * cerrada. Si el servidor dice que no, vuelve atrás.
- */
-const setPriceAlertMutation = durableMutation(['prices', 'alert'], (queryClient) => ({
-  ...WAITS_FOR_NETWORK,
-  mutationFn: ({ itemId, userId, on }: PriceAlertChange) => setPriceAlert(itemId, userId, on),
-  onMutate: async ({ itemId, on }: PriceAlertChange) => {
-    await queryClient.cancelQueries({ queryKey: queryKeys.priceAlerts })
-    const previous = queryClient.getQueryData<string[]>(queryKeys.priceAlerts)
-    queryClient.setQueryData<string[]>(queryKeys.priceAlerts, (ids = []) =>
-      on ? [...new Set([...ids, itemId])] : ids.filter((id) => id !== itemId),
-    )
-    return { previous }
-  },
-  onError: (
-    error: Error,
-    _change: PriceAlertChange,
-    context: { previous: string[] | undefined } | undefined,
-  ) => {
-    queryClient.setQueryData(queryKeys.priceAlerts, context?.previous)
-    toast.error(`No se ha podido guardar el aviso. ${errorMessage(error)}`)
-  },
-  onSettled: () => {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.priceAlerts })
-  },
-}))
-
-/** Las mutaciones de precios que se registran en el QueryClient (2.10). */
-export const priceMutations = [setPriceAlertMutation]
 
 export function useSetPriceAlert() {
   const user = useCurrentUser()

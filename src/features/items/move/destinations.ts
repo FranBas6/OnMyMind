@@ -12,6 +12,20 @@ export interface Destination {
   sublist: Item | null
 }
 
+/**
+ * Si algo de la lista `from` puede ir a la lista `to` (decisión de Fran, 2026-11-30, QA): en una
+ * lista compartida, quien no es su dueño solo lo mueve entre listas del mismo dueño (o dentro de
+ * la misma). Así nada sale de las listas de quien la creó sin que se entere. Lo mismo comprueba
+ * la base (`items_keep_owner`).
+ */
+export function canMoveBetween(
+  from: Pick<List, 'id' | 'isOwner' | 'ownerId'>,
+  to: Pick<List, 'id' | 'ownerId'>,
+): boolean {
+  if (from.isOwner || from.id === to.id) return true
+  return from.ownerId != null && from.ownerId === to.ownerId
+}
+
 export const listDestination = (list: List): Destination => ({ id: list.id, list, sublist: null })
 
 /**

@@ -97,7 +97,7 @@ export function PushPrompt({
       title: 'Instala OnMyMind para recibir avisos',
       body: (
         <>
-          En el iPhone, los avisos solo llegan con la app en la pantalla de inicio.
+          En el iPhone y el iPad, los avisos solo llegan con la app en la pantalla de inicio.
           {(reminder ?? priceAlert) &&
             ` El aviso de «${reminder?.title ?? priceAlert ?? ''}» ya está guardado: sonará en cuanto la instales.`}
         </>

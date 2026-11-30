@@ -1,6 +1,14 @@
 import { format, isSameYear } from 'date-fns'
 
-import { eventWhen, isOutOfMind, STATUS_LABELS, type Item } from '@/features/items'
+import {
+  eventWhen,
+  isAutoPayment,
+  isOutOfMind,
+  paymentRepeatLabel,
+  paymentWhen,
+  STATUS_LABELS,
+  type Item,
+} from '@/features/items'
 import type { List } from '@/features/lists'
 import { formatCaptureAge, formatDueDate } from '@/lib/dates/date'
 
@@ -244,16 +252,32 @@ const shortDate = (date: Date, now: Date) =>
  * La línea bajo el título de un resultado (pantalla 13 y diseño 08): el estado y su fecha, y lo de
  * dentro de una sublista, con su ruta delante («Viajes › Lisboa · En curso · Mañana»).
  * «En curso · Mañana», «Pendiente · 15 oct», «Hecha · 2 sep», «Descartado · 12 ago» y, en «En
- * mente», «Sin ordenar · hace 3 días». Lo terminado lleva la fecha en que se terminó.
+ * mente», «Sin ordenar · hace 3 días»; una nota en otra lista, «Nota · hace 3 días» (QA H07). Un
+ * pago pendiente, como su fila: «Se cobra el 25 nov · Cada mes». Lo terminado lleva la fecha en
+ * que se terminó.
  */
-export function resultMeta(item: Item, now: Date = new Date(), route?: string): string {
-  const meta = statusMeta(item, now)
+export function resultMeta(
+  item: Item,
+  now: Date = new Date(),
+  route?: string,
+  inInbox = false,
+): string {
+  const meta = statusMeta(item, now, inInbox)
   return route ? `${route} · ${meta}` : meta
 }
 
-function statusMeta(item: Item, now: Date): string {
+function statusMeta(item: Item, now: Date, inInbox: boolean): string {
   if (item.kind === 'note' && item.status === 'pending') {
-    return `Sin ordenar · ${formatCaptureAge(item.createdAt, now)}`
+    return `${inInbox ? 'Sin ordenar' : 'Nota'} · ${formatCaptureAge(item.createdAt, now)}`
+  }
+  // Un pago pendiente dice cuándo se paga y cada cuánto, como en su fila (6.4, QA H07).
+  if (!item.completedAt) {
+    const when = paymentWhen(item, now)
+    if (when) {
+      const repeat =
+        when.tone === 'trial' ? null : paymentRepeatLabel(item, { bare: isAutoPayment(item) })
+      return repeat ? `${when.text} · ${repeat}` : when.text
+    }
   }
   // Un evento próximo dice cuándo es, como en su fila («Dom 12 oct · 07:45», diseños 12 y 17).
   if (item.kind === 'event' && item.dueAt && !item.completedAt && !isOutOfMind(item, now)) {

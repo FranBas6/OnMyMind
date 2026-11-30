@@ -35,7 +35,7 @@ export function CalendarSection({ isDesktop }: { isDesktop: boolean }) {
         >
           <span className="flex items-center gap-2.5 text-left font-medium">
             <Calendar aria-hidden className="size-4 text-muted-foreground" strokeWidth={2} />
-            {apple ? 'Calendario del iPhone' : 'Añadir a tu calendario'}
+            Añadir a tu calendario
           </span>
           <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
             {feed.data && 'Enlace activo'}
@@ -46,9 +46,7 @@ export function CalendarSection({ isDesktop }: { isDesktop: boolean }) {
       <p className="px-1 text-[13px] leading-normal text-muted-foreground">
         {!apple
           ? 'Tus eventos en Google Calendar, Outlook u otro calendario, solo para ver.'
-          : isDesktop
-            ? 'Tus eventos en el Calendario del iPhone o del Mac, solo para ver.'
-            : 'Tus eventos en el Calendario, solo para ver.'}
+          : 'Tus eventos en el Calendario de tu iPhone, iPad o Mac, solo para ver.'}
       </p>
       <CalendarSheet
         open={open}

@@ -110,7 +110,7 @@ export function AppSection() {
             className="flex min-h-13 w-full items-center justify-between gap-3 border-t border-border-soft px-4 py-2 text-left text-[15px] outline-none hover:bg-fill focus-visible:bg-fill"
           >
             <span className="flex flex-col gap-0.5">
-              <span className="font-medium">Instalar en el iPhone</span>
+              <span className="font-medium">Instalar la app</span>
               <span className="text-[12.5px] text-subtle-foreground">
                 Un icono en tu pantalla de inicio
               </span>

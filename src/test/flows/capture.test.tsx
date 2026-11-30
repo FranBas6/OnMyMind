@@ -266,6 +266,32 @@ describe('captura rápida', () => {
     })
   })
 
+  it('lo recién guardado cuenta ya para lo que propone la lista (QA H06)', async () => {
+    const user = userEvent.setup()
+    // Sin respuesta del servidor: lo que se ve es solo lo optimista.
+    vi.mocked(itemsApi.createItem).mockReturnValue(new Promise(() => undefined))
+    renderAt('/')
+
+    await user.click(await screen.findByRole('button', { name: 'Captura rápida' }))
+    let dialog = await captureDialog()
+    await user.click(within(dialog).getByRole('radio', { name: 'Casa' }))
+    // Casa está vacía: propone nota. Se guarda una tarea.
+    await user.click(within(dialog).getByRole('button', { name: 'Tipo: Nota. Cambiar' }))
+    await user.click(within(dialog).getByRole('radio', { name: /Tarea/ }))
+    await user.type(
+      within(dialog).getByRole('textbox', { name: '¿Qué tienes en mente?' }),
+      'Cambiar la bombilla{Enter}',
+    )
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Captura rápida' })).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Captura rápida' }))
+    dialog = await captureDialog()
+    await user.click(within(dialog).getByRole('radio', { name: 'Casa' }))
+    expect(within(dialog).getByRole('button', { name: 'Tipo: Tarea. Cambiar' })).toBeInTheDocument()
+  })
+
   it('se puede elegir otro chip o, con «···», cualquier lista', async () => {
     const user = userEvent.setup()
     vi.mocked(itemsApi.createItem).mockResolvedValue()

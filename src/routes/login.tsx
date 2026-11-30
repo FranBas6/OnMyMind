@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
 import {
   AuthLayout,
@@ -14,8 +14,14 @@ import {
   useAccountDeletedNotice,
   type EmailCodeStart,
 } from '@/features/auth'
-import { InviteBanner, inviteTokenFrom } from '@/features/sharing'
 import { LegalLinks } from '@/features/legal'
+import { inviteTokenFrom } from '@/features/sharing/api'
+
+// Solo si se llega con una invitación (QA H32): compartir arrastra media app, y el acceso normal
+// no la necesita para pintar el formulario.
+const InviteBanner = lazy(() =>
+  import('@/features/sharing').then((module) => ({ default: module.InviteBanner })),
+)
 
 export const Route = createFileRoute('/login')({
   validateSearch: authSearchSchema,
@@ -51,7 +57,11 @@ function LoginPage() {
   const accountDeleted = useAccountDeletedNotice()
   // Llegas con un enlace de invitación: el acceso dice quién te invita y a qué (diseño 20, J1).
   const inviteToken = inviteTokenFrom(search.redirect)
-  const banner = inviteToken ? <InviteBanner token={inviteToken} /> : undefined
+  const banner = inviteToken ? (
+    <Suspense fallback={null}>
+      <InviteBanner token={inviteToken} />
+    </Suspense>
+  ) : undefined
 
   const goToDestination = () => {
     void navigate({ href: safeRedirect(search.redirect), replace: true })

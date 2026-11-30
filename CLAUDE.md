@@ -147,6 +147,11 @@ otro nivel `components/` dentro. Un tema no se parte por tipo de archivo. Las ru
   de otra (`@/features/items/dates/recurrence`): el índice arrastra toda la interfaz y, con ella,
   ciclos al cargar (`items` ↔ `profile`, `items` ↔ `reminders`), que rompen en los tests con
   `vi.mock` o con algo usado al cargar el módulo (6.10).
+- **Lo que se carga al arrancar no entra por un índice** (QA H32): el `loader`, `beforeLoad` y
+  `validateSearch` de las rutas (no se parten con la pantalla), `src/app/` y lo que importan
+  (`*/queries.ts`, `*/api.ts`, `*/mutations.ts`) van directos a la lógica. Un índice arrastra
+  toda la interfaz de su feature y el acceso la descargaría entera. Las mutaciones duraderas viven
+  en `<feature>/mutations.ts` (o en su módulo de hooks si no importan otras features).
 - Lo que comparten varias features y usan al cargar (claves de mutación, constantes) baja a
   `lib/` (como la fila de los ítems, `lib/query/mutations.ts`).
 - Los tests pueden entrar donde haga falta: simulan módulos concretos.

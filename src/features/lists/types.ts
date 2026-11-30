@@ -72,6 +72,11 @@ export interface List {
    */
   isOwner: boolean
   /**
+   * Quién la creó (QA: mover desde una compartida). Opcional: lo guardado antes en la caché no lo
+   * trae, y entonces no se sabe (sin él, de una lista ajena solo se mueve dentro de ella misma).
+   */
+  ownerId?: string | null
+  /**
    * Oculta para ti (5.8, diseño 27): no sale en Inicio, el sidebar, Hoy, Buscar ni la captura;
    * solo en Perfil › «Listas ocultas», desbloqueando. Es tuyo: los demás la ven como siempre.
    */

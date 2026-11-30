@@ -10,7 +10,6 @@ import {
   ArchivedListsSection,
   InboxCard,
   ListGrid,
-  listsQueryOptions,
   ListsSkeleton,
   NewListEmptyButton,
   NewListHeaderButton,
@@ -19,6 +18,9 @@ import {
   WelcomeCard,
 } from '@/features/lists'
 import { initialOf, useProfile } from '@/features/profile'
+// Lo que usa el `loader` va directo a la lógica (QA H32): el índice de una feature arrastra toda
+// su interfaz, y lo del `loader` no se parte con la pantalla: lo cargaría hasta el acceso.
+import { listsQueryOptions } from '@/features/lists/queries'
 import { formatHeaderDate } from '@/lib/dates/date'
 
 /**

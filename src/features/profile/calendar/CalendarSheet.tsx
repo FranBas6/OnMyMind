@@ -109,7 +109,7 @@ export function CalendarSheet({
       open={open}
       onOpenChange={changeOpen}
       isDesktop={isDesktop}
-      title={apple ? 'Calendario del iPhone' : 'Añadir a tu calendario'}
+      title="Añadir a tu calendario"
       headerAction={done}
     >
       <div className="flex items-start gap-4">

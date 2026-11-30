@@ -227,6 +227,32 @@ describe('una lista compartida en el día a día (3.3, diseño 20)', () => {
     expect(await screen.findByRole('dialog', { name: 'Compartir «Compras»' })).toBeInTheDocument()
   })
 
+  it('de la lista de Ana no se puede mover nada a una lista tuya (QA, opción b)', async () => {
+    const user = userEvent.setup()
+    const anaSuper = list('super-ana', 'Súper de Ana', { isOwner: false, ownerId: ANA })
+    const anaCasa = { ...casaDeAna, ownerId: ANA }
+    const lists = seedLists([inbox, compras, anaCasa, anaSuper, trabajo])
+    const panId = '00000000-0000-4000-8000-0000000000aa'
+    const pan = item(panId, 'Pan', { listId: 'casa-ana', kind: 'task', status: 'pending' })
+    vi.mocked(itemsApi.fetchItems).mockResolvedValue([pan])
+    renderRoute(`/lists/casa-ana?item=${panId}`, {
+      session,
+      seed: (queryClient) => {
+        queryClient.setQueryData(queryKeys.lists.all, lists)
+        queryClient.setQueryData(queryKeys.items.byList('casa-ana'), [pan])
+      },
+    })
+
+    const detail = await screen.findByRole('dialog', { name: /Detalle de «Pan»/ })
+    await user.click(within(detail).getByRole('button', { name: 'Mover a otra lista' }))
+    const sheet = await screen.findByRole('dialog', { name: /Mover «Pan» a…/ })
+    // Solo a otra lista de Ana; ni «En mente» ni tus listas.
+    expect(within(sheet).getByRole('button', { name: /^Súper de Ana/ })).toBeInTheDocument()
+    expect(within(sheet).queryByRole('button', { name: /^Trabajo/ })).not.toBeInTheDocument()
+    expect(within(sheet).queryByRole('button', { name: /^Compras/ })).not.toBeInTheDocument()
+    expect(within(sheet).queryByRole('button', { name: /^En mente/ })).not.toBeInTheDocument()
+  })
+
   it('en directo: lo que añade Marta entra resaltado y lo que compra se queda un momento (M7, M8)', async () => {
     const lists = seedLists()
     const leche = item('leche', 'Leche', { createdBy: MARTA })

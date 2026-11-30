@@ -12,7 +12,8 @@ import {
 } from './schemas'
 import type { List, ListView, RecentCapture } from './types'
 
-const MY_LIST_COLUMNS = 'id, name, color, icon, kind, view, position, archived_at, is_owner, hidden'
+const MY_LIST_COLUMNS =
+  'id, name, color, icon, kind, view, position, archived_at, is_owner, owner_id, hidden'
 
 /** Lo que se pide de `list_counters` (5.3: también las notas y cuántas hay de cada tipo). */
 const COUNTER_COLUMNS =
