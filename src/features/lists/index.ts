@@ -58,3 +58,4 @@ export {
   LIST_COLOR_TINT,
 } from './icons/listColors'
 export { parseListIcon } from './icons/listIcons'
+export { markListRemoved, wasJustRemoved } from './justRemoved'

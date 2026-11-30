@@ -24,6 +24,7 @@ import type { List } from '../types'
 import { DeleteListDialog } from './DeleteListDialog'
 import { DuplicateListDialog } from './DuplicateListDialog'
 import { HideListSheet } from '../hidden/HideListSheet'
+import { markListRemoved } from '../justRemoved'
 import { ListActionsContext, type ListActions } from './listActionsContext'
 import { ListFormDialog } from './ListFormDialog'
 
@@ -71,6 +72,7 @@ export function ListActionsProvider({ children }: { children: ReactNode }) {
 
   const archive = useCallback(
     (list: List) => {
+      markListRemoved(list.id)
       archiveList.mutate(list, {
         onSuccess: () => {
           showUndoToast({
@@ -125,6 +127,7 @@ export function ListActionsProvider({ children }: { children: ReactNode }) {
 
   // Ocultar (D1d): fuera de su pantalla si estabas en ella, y el aviso sin su nombre.
   const hide = (list: List) => {
+    markListRemoved(list.id)
     setToHide((current) => current && { ...current, open: false })
     hideList.mutate(list, {
       onSuccess: () => {
@@ -142,6 +145,7 @@ export function ListActionsProvider({ children }: { children: ReactNode }) {
 
   // Al salir de una lista compartida (M5): si estabas en ella, a Inicio; y el aviso.
   const left = (list: List) => {
+    markListRemoved(list.id)
     if (pathname.startsWith(`/lists/${list.id}`)) void navigate({ to: '/' })
     showUndoToast({ message: `Has salido de «${list.name}»` })
   }
@@ -201,6 +205,7 @@ export function ListActionsProvider({ children }: { children: ReactNode }) {
           if (!open) setToDelete(undefined)
         }}
         onConfirm={(list) => {
+          markListRemoved(list.id)
           deleteList.mutate(list)
           setToDelete(undefined)
         }}

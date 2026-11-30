@@ -17,6 +17,7 @@ import { useDeleteList, useDuplicateList } from '../hooks/useListMutations'
 import { useLists } from '../hooks/useLists'
 import { LIST_NAME_MAX_LENGTH } from '../schemas'
 import type { List } from '../types'
+import { markListRemoved } from '../justRemoved'
 
 /**
  * «Duplicar «Maleta de viaje»» (diseño 23, C2, C5, C7 y E4): el nombre de la copia ya escrito y
@@ -66,6 +67,7 @@ export function DuplicateListDialog({
           showUndoToast({
             message: duplicatedMessage(copy.items),
             onUndo: () => {
+              markListRemoved(copy.listId)
               deleteList.mutate({ ...list, id: copy.listId, name, isOwner: true, archivedAt: null })
               void navigate({ to: '/' })
             },

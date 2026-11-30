@@ -311,7 +311,7 @@ describe('una lista compartida en el día a día (3.3, diseño 20)', () => {
     expect(sharingApi.fetchDeparture).toHaveBeenCalledWith('casa-ana')
   })
 
-  it('una lista tuya que ya no está (la borraste): a Inicio, como siempre', async () => {
+  it('una lista que ya no está y sin nada que contar: «Esta lista no existe» (QA H34)', async () => {
     const lists = seedLists([inbox, compras])
     const { router } = renderRoute('/lists/borrada', {
       session,
@@ -320,8 +320,12 @@ describe('una lista compartida en el día a día (3.3, diseño 20)', () => {
         queryClient.setQueryData(queryKeys.items.latest('i', 3), [])
       },
     })
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mis listas' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/')
+    // Antes llevaba a Inicio sin decir nada; quitarla tú desde la app sí lleva a Inicio
+    // (`not-found.test.tsx`).
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Esta lista no existe' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/lists/borrada')
   })
 
   it('borrar la cuenta: dice qué pasa con cada lista compartida (P1)', async () => {

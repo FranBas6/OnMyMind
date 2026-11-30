@@ -2,6 +2,8 @@ import type { Session } from '@supabase/supabase-js'
 import type { QueryClient } from '@tanstack/react-query'
 import { createRouter, type RouterHistory } from '@tanstack/react-router'
 
+import { NotFound } from './NotFound'
+import { RouteError } from './RouteError'
 import { routeTree } from './routeTree.gen'
 
 export interface RouterContext {
@@ -26,6 +28,10 @@ export function createAppRouter({ queryClient, getSession, history }: CreateAppR
     // La caché la gestiona TanStack Query; el router no debe duplicarla.
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
+    // Un fallo al pintar una pantalla: la nuestra, en español, y no la del router (QA H20).
+    defaultErrorComponent: RouteError,
+    // Una dirección que no existe fuera de las rutas privadas, o un `notFound()` (QA H33).
+    defaultNotFoundComponent: NotFound,
   })
 }
 

@@ -1,5 +1,5 @@
 import { onlineManager } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Navigate } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import { z } from 'zod'
 
@@ -10,6 +10,7 @@ import {
   listsQueryOptions,
   useHiddenListIds,
   useLists,
+  wasJustRemoved,
 } from '@/features/lists'
 import { getUnlocked } from '@/features/private'
 import { GoneList } from '@/features/sharing'
@@ -99,5 +100,7 @@ function ListDetailPage() {
   // Borrada, archivada o de otra persona: de vuelta a Inicio (archivar y borrar desde el menú
   // de esta pantalla acaban aquí, y el aviso «Deshacer» sale ya en Inicio). Si era una lista
   // compartida contigo y te quitaron, o quien la creó la borró o archivó, antes se dice (3.3).
+  // La acabas de quitar tú (archivar, borrar, salir, ocultar): a Inicio, donde sale «Deshacer».
+  if (wasJustRemoved(listId)) return <Navigate to="/" replace />
   return <GoneList listId={listId} />
 }
