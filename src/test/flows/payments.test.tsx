@@ -191,6 +191,17 @@ describe('pagos que se repiten (6.4, diseño 30)', () => {
     expect(screen.getByText('Cada mes · el ' + format(today, 'd'))).toBeInTheDocument()
   })
 
+  it('con notas, la cabecera también las cuenta, y la pestaña dice la lista (QA H08, H37)', async () => {
+    const clave = item('00000000-0000-4000-8000-00000000c1a0', 'Clave del wifi', { kind: 'note' })
+    const otra = item('00000000-0000-4000-8000-00000000c1a1', 'Número de cliente', { kind: 'note' })
+    renderAt('/lists/gastos', [netflix, spotify, disney, clave, otra])
+
+    expect(await screen.findByText('3 pagos · 1 en prueba · 2 notas')).toBeInTheDocument()
+    expect(document.title).toBe(
+      `${lists.find((list) => list.id === 'gastos')?.name ?? ''} · OnMyMind`,
+    )
+  })
+
   it('la ficha: la caja «Pago», el historial y, sin «Estado», «Darse de baja» (F1)', async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 })
     renderAt(`/lists/gastos?item=${netflix.id}`, [netflix])

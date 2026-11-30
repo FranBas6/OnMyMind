@@ -14,6 +14,18 @@ import { VitePWA } from 'vite-plugin-pwa'
  */
 const BUILD_TIME = new Date().toISOString()
 
+/**
+ * El `index.html` publicado sale sin comentarios (QA H51): explican cosas a quien mantiene el código
+ * (la CSP, el Open Graph), no a quien mira la página. En el código fuente se quedan.
+ */
+function stripHtmlComments(): Plugin {
+  return {
+    name: 'omm-strip-html-comments',
+    apply: 'build',
+    transformIndexHtml: (html) => html.replace(/[ \t]*<!--[\s\S]*?-->\n?/g, ''),
+  }
+}
+
 function versionFile(): Plugin {
   const body = JSON.stringify({ builtAt: BUILD_TIME })
   return {
@@ -41,6 +53,7 @@ export default defineConfig({
   },
   plugins: [
     versionFile(),
+    stripHtmlComments(),
     // Debe ir antes que el plugin de React: genera src/app/routeTree.gen.ts a partir de src/routes.
     tanstackRouter({
       target: 'react',

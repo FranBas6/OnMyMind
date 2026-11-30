@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import {
   InboxHeader,
   ListDetailHeader,
+  notesLabel,
   useUpdateListView,
   type List,
   type ListStyle,
@@ -19,6 +20,7 @@ import { dropNeighbors, reorder, stepNeighbors, type Neighbors } from '@/lib/reo
 import { formatCents } from '@/lib/money'
 import { showUndoToast } from '@/lib/undoToast'
 import { cn } from '@/lib/utils'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 import {
   choicePrice,
@@ -127,6 +129,8 @@ export function ListDetail({
   comparing: comparingRequested = false,
   onCompare,
 }: ListDetailProps) {
+  // «Supermercado · OnMyMind» en la pestaña (QA H37); en «En mente», su nombre también.
+  useDocumentTitle(sublist?.title ?? list.name)
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const items = useItems(list.id)
   const movedQuery = useQuery({
@@ -270,7 +274,14 @@ export function ListDetail({
     !inbox &&
     !chooseOne &&
     (yearly !== null ? <MonthlyTotal yearlyCents={yearly} /> : <PriceTotal totals={priceTotals} />)
-  const summary = paymentLine ?? baseSummary
+  // Con pagos, las notas también cuentan: «1 pago · 2 notas» y no solo «1 pago» (QA H08).
+  const noteCount = payments
+    ? (sublist ? (shown ?? []) : countedItems(all ?? [])).filter((item) => item.kind === 'note')
+        .length
+    : list.counters.notes
+  const summary = paymentLine
+    ? [paymentLine, ...(noteCount > 0 ? [notesLabel(noteCount)] : [])].join(' · ')
+    : baseSummary
 
   // Sin red y sin nada de esta lista en caché (nunca se abrió aquí): se puede añadir igual.
   // (Sin esperar a que la consulta quede en pausa, que tarda lo que su primer intento.)

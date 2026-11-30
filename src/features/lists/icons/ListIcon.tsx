@@ -1,3 +1,5 @@
+import { List } from 'lucide-react'
+
 import { LIST_COLOR_BG, LIST_COLOR_EMOJI, type ListColor } from '@/features/lists/icons/listColors'
 import { parseListIcon } from '@/features/lists/icons/listIcons'
 import { cn } from '@/lib/utils'
@@ -90,8 +92,11 @@ export function ListIcon({
         >
           {glyph.emoji}
         </span>
+      ) : name.trim() ? (
+        name.trim().charAt(0).toUpperCase()
       ) : (
-        name.trim().charAt(0).toUpperCase() || '·'
+        // Sin nombre todavía (al crearla): el icono de lista, no un «·» suelto (QA H27).
+        <List size={config.glyph} strokeWidth={config.stroke} />
       )}
     </span>
   )

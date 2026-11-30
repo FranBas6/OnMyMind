@@ -39,17 +39,30 @@ export function PageHeader({
       )}
 
       {/* Con icono delante (detalle de lista) el menú de la derecha se centra con el título. */}
+      {/*
+        Con icono delante (las listas), si el nombre y lo de la derecha (el total) no caben juntos,
+        lo de la derecha baja debajo, en vez de partir el nombre con guiones o apilar el subtítulo
+        en una columna estrecha (QA H46).
+      */}
       <div
-        className={cn('flex justify-between gap-4 px-1', leading ? 'items-center' : 'items-end')}
+        className={cn(
+          'flex justify-between px-1',
+          leading ? 'flex-wrap items-center gap-x-4 gap-y-2' : 'items-end gap-4',
+        )}
       >
-        <div className="flex min-w-0 items-center gap-3.5 md:gap-4">
+        <div
+          className={cn(
+            'flex min-w-0 items-center gap-3.5 md:gap-4',
+            leading && 'flex-[1_1_15rem]',
+          )}
+        >
           {leading}
           <div className="min-w-0">
             {eyebrow && <p className="text-[13px] font-medium text-muted-foreground">{eyebrow}</p>}
-            {/* Una palabra que no cabe (con el total al lado) se corta con guion: «Suscrip-ciones». */}
+            {/* Sin guiones (QA H46); una palabra más larga que la pantalla, partida donde no cabe. */}
             <h1
               className={cn(
-                'leading-[1.1] hyphens-auto md:text-[32px]',
+                'leading-[1.1] break-words hyphens-none md:text-[32px]',
                 back ? 'text-[28px]' : 'text-[30px]',
               )}
             >

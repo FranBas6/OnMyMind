@@ -11,6 +11,7 @@ import { TodayView } from '@/features/today'
 import { daysQueryOptions, todayQueryOptions } from '@/features/today/queries'
 import { dayKey, parseDayKey, stripMonth } from '@/features/today/today'
 import { useStackedOpen } from '@/hooks/useStackedOpen'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 /**
  * `?item=<id>` abre el detalle de un ítem sin salir de Hoy, como en el detalle de lista.
@@ -53,6 +54,7 @@ export const Route = createFileRoute('/_authenticated/today')({
 
 /** Hoy (pantalla 7 y diseño 17): compone la vista de `features/today`. */
 function TodayPage() {
+  useDocumentTitle('Hoy')
   const { item, day } = Route.useSearch()
   const navigate = Route.useNavigate()
   // Como en el detalle de lista: abrir apila y «atrás» cierra; de un ítem a otro, no (QA H25).

@@ -2,6 +2,8 @@ import { Link, useRouter } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+
 import { LEGAL } from '../legal'
 import { LegalLinks } from './LegalLinks'
 
@@ -16,6 +18,7 @@ interface LegalLayoutProps {
  * texto a 680 px. Al pie, las otras dos páginas.
  */
 export function LegalLayout({ title, children }: LegalLayoutProps) {
+  useDocumentTitle(title)
   const router = useRouter()
   const canGoBack = router.history.length > 1
 

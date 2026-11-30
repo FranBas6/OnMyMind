@@ -9,6 +9,7 @@ import { archivedListsQueryOptions, listsQueryOptions } from '@/features/lists/q
 import { SearchView } from '@/features/search'
 import { allItemsQueryOptions } from '@/features/search/queries'
 import { useStackedOpen } from '@/hooks/useStackedOpen'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 /**
  * `?q=` precarga la búsqueda (un enlace o el campo del sidebar); `?item=` abre un resultado en su
@@ -39,6 +40,7 @@ export const Route = createFileRoute('/_authenticated/search')({
 
 /** Buscar (pantalla 13): compone la vista de `features/search`. */
 function SearchPage() {
+  useDocumentTitle('Buscar')
   const { q, item } = Route.useSearch()
   const navigate = Route.useNavigate()
   // Escribir y abrir o cerrar un resultado no apilan historial.
