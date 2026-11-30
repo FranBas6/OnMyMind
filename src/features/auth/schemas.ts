@@ -20,18 +20,29 @@ export const signUpSchema = z.object({
   }),
 })
 
-/** Cambiar la contraseña desde Perfil (1.13): la nueva, con el mínimo de siempre, y repetida. */
-export const changePasswordSchema = z
-  .object({
-    password: z.string().min(PASSWORD_MIN_LENGTH, {
-      error: `La contraseña necesita al menos ${PASSWORD_MIN_LENGTH} caracteres.`,
-    }),
-    confirm: z.string(),
-  })
-  .refine((values) => values.password === values.confirm, {
-    error: 'Las contraseñas no coinciden.',
-    path: ['confirm'],
-  })
+/**
+ * Cambiar la contraseña desde Perfil (1.13): la nueva, con el mínimo de siempre, y repetida. Desde
+ * QA H44, también la actual, si la cuenta tiene (quien entró siempre con un código o con Google no
+ * tiene: la crea sin más).
+ */
+export function changePasswordSchemaFor(needsCurrent: boolean) {
+  return z
+    .object({
+      current: needsCurrent
+        ? z.string().min(1, { error: 'Escribe tu contraseña actual.' })
+        : z.string(),
+      password: z.string().min(PASSWORD_MIN_LENGTH, {
+        error: `La contraseña necesita al menos ${PASSWORD_MIN_LENGTH} caracteres.`,
+      }),
+      confirm: z.string(),
+    })
+    .refine((values) => values.password === values.confirm, {
+      error: 'Las contraseñas no coinciden.',
+      path: ['confirm'],
+    })
+}
+
+export const changePasswordSchema = changePasswordSchemaFor(false)
 
 /** Paso 1 del código por email (1.17): solo el email. */
 export const emailCodeRequestSchema = z.object({ email: emailSchema })

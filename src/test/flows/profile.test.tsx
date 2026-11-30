@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as authApi from '@/features/auth/api'
+import type * as AuthApi from '@/features/auth/api'
 import * as listsApi from '@/features/lists/api'
 import * as pricesApi from '@/features/prices/api'
 import type { List } from '@/features/lists'
@@ -108,6 +109,8 @@ function renderProfile(
   more: List[] = [],
 ) {
   let signedIn = true
+  // Por defecto, una cuenta que entró con Google o con un código: sin contraseña de antes (QA H44).
+  vi.mocked(authApi.hasPassword).mockResolvedValue(false)
   vi.mocked(authApi.signOut).mockImplementation(() => {
     signedIn = false
     return Promise.resolve()
@@ -343,7 +346,7 @@ describe('Perfil', () => {
     expect(screen.queryByText(/se archivó/)).not.toBeInTheDocument()
   })
 
-  it('cambiar la contraseña: tienen que coincidir, y avisa al terminar', async () => {
+  it('cambiar la contraseña: tienen que coincidir, y avisa al terminar (sin contraseña de antes)', async () => {
     const user = userEvent.setup()
     vi.mocked(authApi.updatePassword).mockResolvedValue()
     renderProfile()
@@ -361,10 +364,55 @@ describe('Perfil', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }))
 
     await waitFor(() => {
-      expect(authApi.updatePassword).toHaveBeenCalledWith('nueva-clave-1')
+      expect(authApi.updatePassword).toHaveBeenCalledWith('nueva-clave-1', undefined)
     })
+    // Sin contraseña de antes no se pide la actual.
+    expect(within(dialog).queryByLabelText('Contraseña actual')).not.toBeInTheDocument()
     expect((await screen.findAllByText('Contraseña cambiada')).length).toBeGreaterThan(0)
     expect(screen.queryByRole('dialog', { name: 'Cambiar la contraseña' })).not.toBeInTheDocument()
+  })
+
+  it('con contraseña, pide la actual antes de cambiarla (QA H44)', async () => {
+    const user = userEvent.setup()
+    vi.mocked(authApi.updatePassword).mockResolvedValue()
+    renderProfile()
+    vi.mocked(authApi.hasPassword).mockResolvedValue(true)
+
+    await user.click(await screen.findByRole('button', { name: 'Cambiar la contraseña' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Cambiar la contraseña' })
+    const current = await within(dialog).findByLabelText('Contraseña actual')
+    await user.type(within(dialog).getByLabelText('Contraseña nueva'), 'nueva-clave-1')
+    await user.type(within(dialog).getByLabelText('Repite la contraseña'), 'nueva-clave-1')
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+    expect(await within(dialog).findByText('Escribe tu contraseña actual.')).toBeInTheDocument()
+    expect(authApi.updatePassword).not.toHaveBeenCalled()
+
+    await user.type(current, 'la-de-antes')
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      expect(authApi.updatePassword).toHaveBeenCalledWith('nueva-clave-1', 'la-de-antes')
+    })
+  })
+
+  it('con la actual equivocada, lo dice y no la cambia (QA H44)', async () => {
+    const user = userEvent.setup()
+    const { AuthFailure } = await import('@/features/auth/errors')
+    const { WRONG_CURRENT_PASSWORD } = await vi.importActual<typeof AuthApi>('@/features/auth/api')
+    vi.mocked(authApi.updatePassword).mockRejectedValue(new AuthFailure(WRONG_CURRENT_PASSWORD))
+    renderProfile()
+    vi.mocked(authApi.hasPassword).mockResolvedValue(true)
+
+    await user.click(await screen.findByRole('button', { name: 'Cambiar la contraseña' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Cambiar la contraseña' })
+    await user.type(await within(dialog).findByLabelText('Contraseña actual'), 'no-es-esta')
+    await user.type(within(dialog).getByLabelText('Contraseña nueva'), 'nueva-clave-1')
+    await user.type(within(dialog).getByLabelText('Repite la contraseña'), 'nueva-clave-1')
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+
+    expect(
+      await within(dialog).findByText('Esa no es tu contraseña actual. Prueba otra vez.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Cambiar la contraseña' })).toBeInTheDocument()
   })
 
   it('si el servidor dice que no, el error sale en el formulario', async () => {

@@ -1,9 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 
 import { flushMutations, SIGN_OUT_MUTATION_KEY } from '@/lib/query/flushMutations'
 
-import { signInWithPassword, signOut, signUp, updatePassword } from '../api'
+import { hasPassword, signInWithPassword, signOut, signUp, updatePassword } from '../api'
 import type { ChangePasswordValues } from '../schemas'
 
 export function useSignIn() {
@@ -15,9 +15,21 @@ export function useSignUp() {
 }
 
 export function useChangePassword() {
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ password }: ChangePasswordValues) => updatePassword(password),
+    // Sin contraseña de antes (código o Google), `current` llega vacía y no se comprueba.
+    mutationFn: ({ password, current }: ChangePasswordValues) =>
+      updatePassword(password, current || undefined),
+    // Quien no tenía contraseña acaba de crear una: la próxima vez se le pide.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: HAS_PASSWORD_KEY }),
   })
+}
+
+const HAS_PASSWORD_KEY = ['auth', 'has-password'] as const
+
+/** Si tu cuenta tiene contraseña, para pedir la actual al cambiarla (QA H44). */
+export function useHasPassword(enabled: boolean) {
+  return useQuery({ queryKey: HAS_PASSWORD_KEY, queryFn: hasPassword, enabled, staleTime: 0 })
 }
 
 /**

@@ -1067,6 +1067,7 @@ export type Database = {
       }
       delete_own_account: { Args: Record<PropertyKey, never>; Returns: undefined }
       duplicate_list: { Args: { p_list_id: string; p_name: string }; Returns: Json }
+      has_password: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_recent_email_code: { Args: Record<PropertyKey, never>; Returns: boolean }
       in_hidden_list: {
         Args: { '': Database['public']['Tables']['items']['Row'] }
@@ -1221,6 +1222,7 @@ export type Database = {
       undo_repeat: { Args: { p_item_id: string }; Returns: undefined }
       user_timezone: { Args: { p_user_id: string }; Returns: string }
       verify_cron_secret: { Args: { p_secret: string }; Returns: boolean }
+      verify_current_password: { Args: { p_password: string }; Returns: boolean }
     }
     Enums: {
       item_kind: 'note' | 'task' | 'shopping' | 'event' | 'sublist'

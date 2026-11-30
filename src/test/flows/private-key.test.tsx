@@ -158,7 +158,7 @@ describe('la clave privada (5.6, diseño 26)', { timeout: 30_000 }, () => {
     expect(within(privado()).getByText('Solo con la clave en este ordenador')).toBeInTheDocument()
   })
 
-  it('un PIN de 4 cifras vale; con 3, no', async () => {
+  it('mínimo 8 caracteres: con 7, no; con 8, sí (QA H28)', async () => {
     const user = userEvent.setup()
     renderProfile(null)
 
@@ -167,13 +167,13 @@ describe('la clave privada (5.6, diseño 26)', { timeout: 30_000 }, () => {
     )
     const dialog = await sheet('Crea tu clave privada')
     expect(
-      within(dialog).getByText('Mínimo 4 caracteres. Una frase que recuerdes sirve.'),
+      within(dialog).getByText('Mínimo 8 caracteres. Una frase que recuerdes sirve.'),
     ).toBeInTheDocument()
-    await user.type(within(dialog).getByPlaceholderText('Clave privada'), '482')
-    await user.type(within(dialog).getByPlaceholderText('Repítela'), '482')
+    await user.type(within(dialog).getByPlaceholderText('Clave privada'), '4821739')
+    await user.type(within(dialog).getByPlaceholderText('Repítela'), '4821739')
     expect(within(dialog).getByRole('button', { name: 'Crear clave' })).toBeDisabled()
-    await user.type(within(dialog).getByPlaceholderText('Clave privada'), '1')
-    await user.type(within(dialog).getByPlaceholderText('Repítela'), '1')
+    await user.type(within(dialog).getByPlaceholderText('Clave privada'), '5')
+    await user.type(within(dialog).getByPlaceholderText('Repítela'), '5')
     await user.click(within(dialog).getByRole('button', { name: 'Crear clave' }))
     // Hasta que se crea de verdad (y queda desbloqueada), no un aviso de otro test.
     expect(
@@ -181,7 +181,7 @@ describe('la clave privada (5.6, diseño 26)', { timeout: 30_000 }, () => {
     ).toBeInTheDocument()
     const [wrap] = vi.mocked(privateApi.createPrivateVault).mock.calls[0] ?? []
     if (!wrap) throw new Error('No se creó la caja')
-    expect(await unwrapWithPassword(wrap, '4821')).not.toBeNull()
+    expect(await unwrapWithPassword(wrap, '48217395')).not.toBeNull()
   })
 
   it('desbloquear con la clave (la equivocada no) y bloquear', async () => {

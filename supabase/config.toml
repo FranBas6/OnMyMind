@@ -181,7 +181,10 @@ enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-minimum_password_length = 6
+# 8, como pide la app al crear la cuenta o cambiar la contraseña (QA H15: el servidor aceptaba 6
+# y se podía crear una cuenta con «123456» llamando a la API). En la nube, el mismo valor en el
+# panel: Authentication → Sign In / Providers → Email → Minimum password length.
+minimum_password_length = 8
 # Passwords that do not meet the following requirements will be rejected as weak. Supported values
 # are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
 password_requirements = ""
@@ -213,10 +216,14 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-# [auth.captcha]
-# enabled = true
-# provider = "hcaptcha"
-# secret = ""
+# Turnstile (QA H16): el comprobante de Cloudflare al entrar con contraseña, crear la cuenta o pedir
+# un código. En local, la clave secreta de prueba que publica Cloudflare (siempre aprueba; no es un
+# secreto) con la de sitio de prueba en `.env.local`. En la nube, la de verdad, en el panel:
+# Authentication → Attack Protection → Captcha protection.
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "1x0000000000000000000000000000000AA"
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.

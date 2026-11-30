@@ -126,6 +126,8 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
       VITE_SUPABASE_ANON_KEY: 'test-anon-key',
+      // Sin captcha: los tests no cargan Turnstile (el suyo propio lo activa a mano).
+      VITE_TURNSTILE_SITE_KEY: '',
       // Las fechas de los tests son de reloj en Madrid (el cambio de hora, la repetición): igual
       // en cualquier máquina.
       TZ: 'Europe/Madrid',

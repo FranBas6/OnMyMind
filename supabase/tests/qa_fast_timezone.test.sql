@@ -18,7 +18,10 @@ values (:ana, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenti
 update public.profiles set settings = settings || '{"timezone": "America/New_York"}' where id = :ana;
 select is(public.user_timezone(:ana), 'America/New_York', 'una zona válida del perfil se respeta');
 
+-- Desde `qa_server_limits` la base ya no deja guardarla; se simula un perfil de antes.
+alter table public.profiles disable trigger profiles_normalize;
 update public.profiles set settings = settings || '{"timezone": "Marte/Olympus"}' where id = :ana;
+alter table public.profiles enable trigger profiles_normalize;
 select is(public.user_timezone(:ana), 'Europe/Madrid', 'una zona que no existe vale Madrid');
 
 update public.profiles set settings = settings - 'timezone' where id = :ana;

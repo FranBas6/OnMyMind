@@ -77,7 +77,7 @@ export function NotificationsSection({ isDesktop }: { isDesktop: boolean }) {
           <BellOff aria-hidden className="size-4 text-muted-foreground" strokeWidth={2} />
           {label}
         </span>
-        <span className="text-muted-foreground">No disponibles</span>
+        <span className="shrink-0 whitespace-nowrap text-muted-foreground">No disponibles</span>
       </div>
     ) : (
       <div className="flex h-13 items-center justify-between gap-3 px-4 text-[15px]">

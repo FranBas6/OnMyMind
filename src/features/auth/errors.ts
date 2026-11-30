@@ -24,9 +24,14 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   signup_disabled: 'Ahora mismo no se pueden crear cuentas.',
   same_password: 'Es la misma que ya tienes. Elige otra.',
   reauthentication_needed: 'Por seguridad, sal y vuelve a entrar antes de cambiarla.',
+  captcha_failed: 'No se ha podido comprobar que no eres un robot. Prueba otra vez.',
 }
 
 export const OFFLINE_MESSAGE = 'No hay conexión. Prueba otra vez cuando vuelva.'
+
+/** Turnstile no dio el comprobante, o Supabase no lo aceptó (QA H16). */
+export const CAPTCHA_FAILED_MESSAGE =
+  'No se ha podido comprobar que no eres un robot. Prueba otra vez.'
 
 /** Vuelta de Google sin sesión: cancelado, sin permiso o el canje del código falló (diseño 11, G4). */
 export const GOOGLE_FAILED_MESSAGE = 'No se ha podido entrar con Google. Prueba otra vez.'

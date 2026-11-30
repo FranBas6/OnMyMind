@@ -30,7 +30,7 @@ interface CreateKeySheetProps {
 
 /**
  * «Crea tu clave privada» (diseño 26, C2–C2c y D3): qué es, escribirla dos veces y la advertencia
- * de olvidarla. Mínimo 4 caracteres (un PIN vale), sin más reglas. Necesita conexión: la caja se guarda en tu
+ * de olvidarla. Mínimo 8 caracteres (QA H28), sin más reglas. Necesita conexión: la caja se guarda en tu
  * cuenta. Tras el código de «He olvidado la clave», crea la nueva en lugar de la de antes.
  */
 export function CreateKeySheet({

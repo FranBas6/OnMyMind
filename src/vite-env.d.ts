@@ -8,6 +8,8 @@ declare const __APP_BUILD_TIME__: string
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string | undefined
   readonly VITE_SUPABASE_ANON_KEY: string | undefined
+  /** La clave de sitio de Turnstile (QA H16); sin ella, no hay captcha. */
+  readonly VITE_TURNSTILE_SITE_KEY: string | undefined
 }
 
 interface ImportMeta {

@@ -4,7 +4,7 @@ export { AuthLayout } from './components/AuthLayout'
 export { EmailCodeFlow, type EmailCodeStart } from './components/EmailCodeFlow'
 export { LoginForm } from './components/LoginForm'
 export { SignUpForm } from './components/SignUpForm'
-export { useChangePassword, useSignOut } from './hooks/useAuthMutations'
+export { useChangePassword, useHasPassword, useSignOut } from './hooks/useAuthMutations'
 export { useSession, type SessionState } from './hooks/useSession'
 export { safeRedirect } from './redirect'
 export { useAccountDeletedNotice } from './hooks/useAccountDeletedNotice'
@@ -25,6 +25,7 @@ export {
   authSearchSchema,
   callbackSearchSchema,
   changePasswordSchema,
+  changePasswordSchemaFor,
   PASSWORD_MIN_LENGTH,
 } from './schemas'
 export type { ChangePasswordValues } from './schemas'

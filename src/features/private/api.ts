@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { getCaptchaToken } from '@/lib/captcha/turnstile'
 import { supabase } from '@/lib/supabase/client'
 
 import type { PasswordWrap, WrappedKey } from './vault/vault'
@@ -171,9 +172,11 @@ export async function removeVaultDeviceKey(id: string): Promise<void> {
 
 /** El código de «He olvidado la clave»: a tu email, sin crear ninguna cuenta. */
 export async function sendResetCode(email: string): Promise<void> {
+  // El comprobante de Turnstile (QA H16), como al pedir el código de entrar.
+  const captchaToken = await getCaptchaToken()
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: false },
+    options: { shouldCreateUser: false, captchaToken },
   })
   if (error) throw error
 }

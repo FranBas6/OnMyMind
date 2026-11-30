@@ -14,10 +14,13 @@
 /** OWASP (2023) para PBKDF2-SHA256. En un iPhone tarda menos de un segundo. */
 export const KDF_ITERATIONS = 600_000
 /**
- * «Mínimo 4 caracteres. Una frase que recuerdes sirve.» El diseño 26 (C2) decía 6; Fran lo bajó a
- * 4 para quien use un PIN (2026-10-12). Lo que eso supone, en el ADR-013.
+ * «Mínimo 8 caracteres. Una frase que recuerdes sirve.» El diseño 26 (C2) decía 6; Fran lo bajó a
+ * 4 para quien use un PIN (2026-10-12) y lo subió a 8 tras el testeo (QA H28, 2026-11-30): la base
+ * guarda la sal y una `key_check`, así que con una copia de la base un PIN de 4 cifras se prueba
+ * entero en segundos. Solo cuenta al crearla o cambiarla: una clave más corta de antes sigue
+ * abriendo lo suyo. Lo que eso supone, en el ADR-013.
  */
-export const KEY_MIN_LENGTH = 4
+export const KEY_MIN_LENGTH = 8
 
 const SALT_BYTES = 16
 const IV_BYTES = 12

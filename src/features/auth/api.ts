@@ -1,12 +1,38 @@
 import type { Session } from '@supabase/supabase-js'
 
+import { getCaptchaToken } from '@/lib/captcha/turnstile'
 import { supabase } from '@/lib/supabase/client'
 
-import { AuthFailure, authErrorMessage, EMAIL_TAKEN_MESSAGE, OFFLINE_MESSAGE } from './errors'
+import {
+  AuthFailure,
+  authErrorMessage,
+  CAPTCHA_FAILED_MESSAGE,
+  EMAIL_TAKEN_MESSAGE,
+  OFFLINE_MESSAGE,
+} from './errors'
 import type { AuthMode, SignInValues, SignUpValues } from './schemas'
 
+/**
+ * El comprobante de Turnstile para una llamada de Auth (QA H16), o `undefined` sin captcha. Si no
+ * se consigue, el mensaje de siempre: la llamada no pasaría.
+ */
+async function captcha(): Promise<string | undefined> {
+  try {
+    return await getCaptchaToken()
+  } catch (error) {
+    throw new AuthFailure(navigator.onLine ? CAPTCHA_FAILED_MESSAGE : OFFLINE_MESSAGE, {
+      cause: error,
+    })
+  }
+}
+
 export async function signInWithPassword({ email, password }: SignInValues): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  const captchaToken = await captcha()
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken },
+  })
   if (error) throw new AuthFailure(authErrorMessage(error), { cause: error })
 }
 
@@ -23,7 +49,8 @@ export interface SignUpResult {
  * la @. Si el proyecto no pide confirmar el email, Supabase devuelve ya la sesión.
  */
 export async function signUp({ email, password }: SignUpValues): Promise<SignUpResult> {
-  const { data, error } = await supabase.auth.signUp({ email, password })
+  const captchaToken = await captcha()
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken } })
   if (error) throw new AuthFailure(authErrorMessage(error), { cause: error })
   // Con el email ya registrado y confirmado, Supabase no lo dice (para no revelar cuentas):
   // devuelve un usuario sin identidades y no manda nada. Se trata como «ya hay una cuenta».
@@ -39,9 +66,10 @@ export async function signUp({ email, password }: SignUpValues): Promise<SignUpR
  */
 export async function requestEmailCode(email: string): Promise<void> {
   if (!navigator.onLine) throw new AuthFailure(OFFLINE_MESSAGE)
+  const captchaToken = await captcha()
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: { shouldCreateUser: true, captchaToken },
   })
   if (error) throw new AuthFailure(authErrorMessage(error), { cause: error })
 }
@@ -96,8 +124,29 @@ export async function signOut(): Promise<void> {
   if (error) throw new AuthFailure(authErrorMessage(error), { cause: error })
 }
 
-/** Cambia la contraseña de la cuenta con la sesión abierta (Perfil, 1.13). */
-export async function updatePassword(password: string): Promise<void> {
+/** Si tu cuenta tiene contraseña (`has_password`, QA H44): con un código o Google, no. */
+export async function hasPassword(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('has_password')
+  if (error) throw error
+  return data
+}
+
+export const WRONG_CURRENT_PASSWORD = 'Esa no es tu contraseña actual. Prueba otra vez.'
+
+/**
+ * Cambia la contraseña de la cuenta con la sesión abierta (Perfil, 1.13). Con `current`, antes se
+ * comprueba en la base que es la de ahora (QA H44): quien coge el móvil desbloqueado ya no puede
+ * cambiarla y dejar fuera al dueño.
+ */
+export async function updatePassword(password: string, current?: string): Promise<void> {
+  if (current !== undefined) {
+    // En la base (`verify_current_password`): sin abrir otra sesión ni pedir el captcha.
+    const { data: ok, error: checkError } = await supabase.rpc('verify_current_password', {
+      p_password: current,
+    })
+    if (checkError) throw new AuthFailure(authErrorMessage(checkError), { cause: checkError })
+    if (!ok) throw new AuthFailure(WRONG_CURRENT_PASSWORD)
+  }
   const { error } = await supabase.auth.updateUser({ password })
   if (error) throw new AuthFailure(authErrorMessage(error), { cause: error })
 }

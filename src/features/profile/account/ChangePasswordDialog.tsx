@@ -6,11 +6,12 @@ import { useForm } from 'react-hook-form'
 import { KeyboardSheetContent } from '@/components/sheets/KeyboardSheet'
 import {
   authErrorMessage,
-  changePasswordSchema,
+  changePasswordSchemaFor,
   FormError,
   PASSWORD_MIN_LENGTH,
   PasswordField,
   useChangePassword,
+  useHasPassword,
 } from '@/features/auth'
 import { showUndoToast } from '@/lib/undoToast'
 import { cn } from '@/lib/utils'
@@ -26,7 +27,8 @@ interface ChangePasswordDialogProps {
  * y los campos de Acceso: en móvil, hoja pegada al teclado con «Cancelar · Contraseña ·
  * Guardar»; en escritorio, diálogo de 440 px con los botones abajo a la derecha. Espera al
  * servidor con el formulario abierto, como crear una lista, para enseñar el error sin perder lo
- * escrito.
+ * escrito. Pide la contraseña actual si la cuenta tiene (QA H44); quien entró siempre con un
+ * código o con Google la crea sin más. Si no se puede saber (sin red), se pide por si acaso.
  */
 export function ChangePasswordDialog({ open, onClose, isDesktop }: ChangePasswordDialogProps) {
   return (
@@ -60,13 +62,15 @@ export function ChangePasswordDialog({ open, onClose, isDesktop }: ChangePasswor
 
 function PasswordForm({ onDone, isDesktop }: { onDone: () => void; isDesktop: boolean }) {
   const changePassword = useChangePassword()
+  const hasPassword = useHasPassword(true)
+  const needsCurrent = hasPassword.data !== false
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(changePasswordSchema),
-    defaultValues: { password: '', confirm: '' },
+    resolver: zodResolver(changePasswordSchemaFor(needsCurrent)),
+    defaultValues: { current: '', password: '', confirm: '' },
   })
 
   const onSubmit = handleSubmit((values) => {
@@ -96,7 +100,7 @@ function PasswordForm({ onDone, isDesktop }: { onDone: () => void; isDesktop: bo
   const submit = (
     <button
       type="submit"
-      disabled={saving}
+      disabled={saving || hasPassword.isPending}
       className={cn(
         'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
         isDesktop
@@ -123,11 +127,21 @@ function PasswordForm({ onDone, isDesktop }: { onDone: () => void; isDesktop: bo
           {submit}
         </div>
       )}
+      {needsCurrent && (
+        <PasswordField
+          label="Contraseña actual"
+          placeholder="Contraseña actual"
+          autoComplete="current-password"
+          autoFocus
+          error={errors.current?.message}
+          {...register('current')}
+        />
+      )}
       <PasswordField
         label="Contraseña nueva"
         placeholder="Contraseña nueva"
         autoComplete="new-password"
-        autoFocus
+        autoFocus={!needsCurrent}
         hint={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres.`}
         error={errors.password?.message}
         {...register('password')}

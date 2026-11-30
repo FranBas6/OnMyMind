@@ -29,7 +29,7 @@ export function ThemeSetting() {
     <div
       role="radiogroup"
       aria-label="Apariencia"
-      className="flex gap-1.5 rounded-[14px] bg-secondary p-1"
+      className="flex gap-1.5 rounded-[14px] bg-fill p-1"
     >
       {THEME_OPTIONS.map(({ value, label }) => {
         const selected = theme === value

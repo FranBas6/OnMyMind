@@ -3,9 +3,10 @@
 # algo se colara en la página, no podría llevarse lo desbloqueado a otro sitio. Los estilos en
 # línea se permiten porque los ponen los componentes (Radix, vaul, sonner); las fuentes, también
 # en `data:`, porque Vite incrusta las pequeñas; las imágenes, de cualquier https, por las de las
-# tiendas. Con un dominio propio de Supabase, cambiar connect-src.
+# tiendas. Con un dominio propio de Supabase, cambiar connect-src. Turnstile (QA H16): su script y su
+# iframe, de challenges.cloudflare.com, para el captcha del acceso.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
