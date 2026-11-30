@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
+import { SignUpConsent } from '@/features/legal'
 
 import { requestEmailCode } from '../api'
 import { authErrorMessage } from '../errors'
@@ -76,6 +77,8 @@ export function EmailStep({ mode, defaultEmail, onBack, onSent }: EmailStepProps
             'Enviarme un código'
           )}
         </Button>
+        {/* Crear la cuenta con un código también es aceptar (QA H02 y H40). */}
+        {mode === 'signup' && <SignUpConsent />}
       </form>
     </CodeLayout>
   )

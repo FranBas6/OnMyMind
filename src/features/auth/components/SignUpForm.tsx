@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
+import { SignUpConsent } from '@/features/legal'
 
 import { authErrorMessage } from '../errors'
 import { useSignUp } from '../hooks/useAuthMutations'
@@ -120,6 +121,8 @@ export function SignUpForm({
         >
           Crear cuenta con un código por email
         </button>
+        {/* Aceptar al crear la cuenta, con o sin Google (QA H02 y H40). */}
+        <SignUpConsent />
       </form>
     </>
   )

@@ -15,6 +15,7 @@ import {
   type EmailCodeStart,
 } from '@/features/auth'
 import { InviteBanner, inviteTokenFrom } from '@/features/sharing'
+import { LegalLinks } from '@/features/legal'
 
 export const Route = createFileRoute('/login')({
   validateSearch: authSearchSchema,
@@ -90,6 +91,7 @@ function LoginPage() {
             >
               Entrar
             </Link>
+            <LegalLinks className="mt-4" />
           </>
         }
       >
@@ -122,6 +124,7 @@ function LoginPage() {
           >
             Crear cuenta
           </Link>
+          <LegalLinks className="mt-4" />
         </>
       }
     >

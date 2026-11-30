@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { PrivateSection } from '@/features/private'
 import { cn } from '@/lib/utils'
+import { LegalLinks } from '@/features/legal'
 
 import { useProfile } from '../hooks/useProfile'
 import { AccountSection } from '../account/AccountSection'
@@ -95,6 +96,8 @@ export function ProfileView() {
           />
         </Section>
       </div>
+      {/* Aviso legal, privacidad y términos (QA H10). */}
+      <LegalLinks className="mt-2" />
       <ExportDialog open={exporting} onOpenChange={setExporting} isDesktop={isDesktop} />
     </div>
   )

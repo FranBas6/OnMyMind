@@ -20,6 +20,9 @@ import { Route as AuthenticatedShareRouteImport } from './../routes/_authenticat
 import { Route as AuthenticatedTodayRouteImport } from './../routes/_authenticated.today'
 import { Route as AuthCallbackRouteImport } from './../routes/auth.callback'
 import { Route as ITokenRouteImport } from './../routes/i.$token'
+import { Route as LegalAvisoRouteImport } from './../routes/legal.aviso'
+import { Route as LegalPrivacidadRouteImport } from './../routes/legal.privacidad'
+import { Route as LegalTerminosRouteImport } from './../routes/legal.terminos'
 import { Route as AuthenticatedListsListIdRouteImport } from './../routes/_authenticated.lists.$listId'
 import { Route as AuthenticatedProfileHiddenRouteImport } from './../routes/_authenticated.profile_.hidden'
 import { Route as AuthenticatedListsListIdSublistIdRouteImport } from './../routes/_authenticated.lists.$listId_.$sublistId'
@@ -78,6 +81,21 @@ const ITokenRoute = ITokenRouteImport.update({
   path: '/i/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalAvisoRoute = LegalAvisoRouteImport.update({
+  id: '/legal/aviso',
+  path: '/legal/aviso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacidadRoute = LegalPrivacidadRouteImport.update({
+  id: '/legal/privacidad',
+  path: '/legal/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTerminosRoute = LegalTerminosRouteImport.update({
+  id: '/legal/terminos',
+  path: '/legal/terminos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedListsListIdRoute =
   AuthenticatedListsListIdRouteImport.update({
     id: '/lists/$listId',
@@ -108,6 +126,9 @@ export interface FileRoutesByFullPath {
   '/today': typeof AuthenticatedTodayRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/i/$token': typeof ITokenRoute
+  '/legal/aviso': typeof LegalAvisoRoute
+  '/legal/privacidad': typeof LegalPrivacidadRoute
+  '/legal/terminos': typeof LegalTerminosRoute
   '/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/profile/hidden': typeof AuthenticatedProfileHiddenRoute
   '/lists/$listId/$sublistId': typeof AuthenticatedListsListIdSublistIdRoute
@@ -122,6 +143,9 @@ export interface FileRoutesByTo {
   '/today': typeof AuthenticatedTodayRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/i/$token': typeof ITokenRoute
+  '/legal/aviso': typeof LegalAvisoRoute
+  '/legal/privacidad': typeof LegalPrivacidadRoute
+  '/legal/terminos': typeof LegalTerminosRoute
   '/': typeof AuthenticatedIndexRoute
   '/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/profile/hidden': typeof AuthenticatedProfileHiddenRoute
@@ -139,6 +163,9 @@ export interface FileRoutesById {
   '/_authenticated/today': typeof AuthenticatedTodayRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/i/$token': typeof ITokenRoute
+  '/legal/aviso': typeof LegalAvisoRoute
+  '/legal/privacidad': typeof LegalPrivacidadRoute
+  '/legal/terminos': typeof LegalTerminosRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/_authenticated/profile_/hidden': typeof AuthenticatedProfileHiddenRoute
@@ -157,6 +184,9 @@ export interface FileRouteTypes {
     | '/today'
     | '/auth/callback'
     | '/i/$token'
+    | '/legal/aviso'
+    | '/legal/privacidad'
+    | '/legal/terminos'
     | '/lists/$listId'
     | '/profile/hidden'
     | '/lists/$listId/$sublistId'
@@ -171,6 +201,9 @@ export interface FileRouteTypes {
     | '/today'
     | '/auth/callback'
     | '/i/$token'
+    | '/legal/aviso'
+    | '/legal/privacidad'
+    | '/legal/terminos'
     | '/'
     | '/lists/$listId'
     | '/profile/hidden'
@@ -187,6 +220,9 @@ export interface FileRouteTypes {
     | '/_authenticated/today'
     | '/auth/callback'
     | '/i/$token'
+    | '/legal/aviso'
+    | '/legal/privacidad'
+    | '/legal/terminos'
     | '/_authenticated/'
     | '/_authenticated/lists/$listId'
     | '/_authenticated/profile_/hidden'
@@ -198,6 +234,9 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   ITokenRoute: typeof ITokenRoute
+  LegalAvisoRoute: typeof LegalAvisoRoute
+  LegalPrivacidadRoute: typeof LegalPrivacidadRoute
+  LegalTerminosRoute: typeof LegalTerminosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -279,6 +318,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ITokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/aviso': {
+      id: '/legal/aviso'
+      path: '/legal/aviso'
+      fullPath: '/legal/aviso'
+      preLoaderRoute: typeof LegalAvisoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacidad': {
+      id: '/legal/privacidad'
+      path: '/legal/privacidad'
+      fullPath: '/legal/privacidad'
+      preLoaderRoute: typeof LegalPrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/terminos': {
+      id: '/legal/terminos'
+      path: '/legal/terminos'
+      fullPath: '/legal/terminos'
+      preLoaderRoute: typeof LegalTerminosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/lists/$listId': {
       id: '/_authenticated/lists/$listId'
       path: '/lists/$listId'
@@ -339,6 +399,9 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   ITokenRoute: ITokenRoute,
+  LegalAvisoRoute: LegalAvisoRoute,
+  LegalPrivacidadRoute: LegalPrivacidadRoute,
+  LegalTerminosRoute: LegalTerminosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

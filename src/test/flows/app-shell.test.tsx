@@ -31,7 +31,9 @@ describe('App shell (móvil)', () => {
     renderRoute('/login')
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument()
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    // Solo los enlaces legales del pie (QA H38), no la navegación de la app.
+    const navs = screen.queryAllByRole('navigation')
+    expect(navs.map((nav) => nav.getAttribute('aria-label'))).toEqual(['Información legal'])
   })
 
   it('el selector de apariencia cambia la clase del documento', async () => {
