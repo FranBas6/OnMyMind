@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useSidePanel } from '@/components/layout/sidePanel'
-import { ItemWorkspace, ListScope, useLingering } from '@/features/items'
+import { ItemWorkspace, ListScope, useLingering, useWebImageCopies } from '@/features/items'
 import { useLayoutMode } from '@/hooks/useLayoutMode'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatHeaderDate } from '@/lib/dates/date'
@@ -66,6 +66,8 @@ export function TodayView({ day, onSelectDay, openItemId, onOpenItem }: TodayVie
   const todayData = useToday({ lingering })
   const other = useOtherDay(selected, { enabled: tense !== 'today', lingering })
   const query = tense === 'today' ? todayData.query : other.query
+  // Las fotos de la web, copiadas a Storage la primera vez que se ven (QA H39).
+  useWebImageCopies(query.data)
 
   useDayKeys({ enabled: isDesktop && openItemId === undefined, selected, today, onSelectDay })
 

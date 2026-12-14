@@ -19,7 +19,7 @@ export function RowThumb({
   item,
   className,
 }: {
-  item: Pick<Item, 'imagePath' | 'imageUrl' | 'images'>
+  item: Pick<Item, 'imagePath' | 'imageUrl' | 'images'> & Partial<Pick<Item, 'webImagePath'>>
   className?: string
 }) {
   const { src } = usePhotoSrc(item, 'thumb')

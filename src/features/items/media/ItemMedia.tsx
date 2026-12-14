@@ -78,7 +78,10 @@ export function ItemMedia({
       images.mutate({ type: 'update', item, imageId, patch: { path } })
     },
   })
-  const web = usePhotoSrc({ imagePath: null, imageUrl: item.imageUrl }, 'thumb')
+  const web = usePhotoSrc(
+    { imagePath: null, imageUrl: item.imageUrl, webImagePath: item.webImagePath ?? null },
+    'thumb',
+  )
   // Los documentos (6.1, diseño 29).
   const filePicker = useRef<HTMLInputElement>(null)
   const fileMutation = useFileMutation()
@@ -163,7 +166,7 @@ export function ItemMedia({
   }
 
   const viewerPhotos: ViewerPhoto[] = webOnly
-    ? [{ key: 'web', path: null, url: item.imageUrl }]
+    ? [{ key: 'web', path: null, url: item.imageUrl, webPath: item.webImagePath ?? null }]
     : own.map((image) => ({ key: image.id, path: image.path, url: null }))
 
   // La fila con lo que falta (29, F1): sin fotos, sin enlace y sin documentos.

@@ -9,6 +9,7 @@ import * as photos from '@/features/items/media/photos'
 import * as listsApi from '@/features/lists/api'
 import type { List } from '@/features/lists'
 import { queryKeys } from '@/lib/query/queryKeys'
+import { forgetWebImageCopies } from '@/features/items/media/useWebImageCopy'
 import { fakeSession, renderRoute } from '@/test/render-route'
 
 vi.mock('@/features/items/api')
@@ -122,6 +123,7 @@ describe('una foto y un enlace en cualquier ítem (diseño 15)', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     onlineManager.setOnline(true)
+    forgetWebImageCopies()
   })
   afterEach(() => {
     onlineManager.setOnline(true)
@@ -313,12 +315,48 @@ describe('una foto y un enlace en cualquier ítem (diseño 15)', () => {
     expect(itemsApi.fetchLinkMetadata).not.toHaveBeenCalled()
   })
 
+  it('la foto de la web sin copiar no se pide a la tienda: se copia a Storage (QA H39)', async () => {
+    const blob = new Blob(['jpg'], { type: 'application/octet-stream' })
+    vi.mocked(itemsApi.fetchLinkImage).mockResolvedValue(blob)
+    vi.mocked(photos.uploadItemPhoto).mockResolvedValue('u1/camiseta/copia.webp')
+    vi.mocked(photos.signedPhotoUrl).mockResolvedValue('https://storage.local/copia-thumb.webp')
+    renderInbox([
+      item(ID.camiseta, 'Quiero la camiseta del Madrid', {
+        url: URL_CAMISETA,
+        imageUrl: 'https://cdn.realmadrid.com/camiseta.jpg',
+      }),
+    ])
+
+    const [row] = within(await screen.findByRole('list', { name: 'Ítems' })).getAllByRole(
+      'listitem',
+    )
+    if (!row) throw new Error('falta la fila')
+    // Mientras se copia, ninguna imagen apunta a la tienda.
+    expect(row.querySelector('img[src^="https://cdn.realmadrid.com"]')).toBeNull()
+    await waitFor(() => {
+      expect(itemsApi.updateItem).toHaveBeenCalledWith(ID.camiseta, {
+        webImagePath: 'u1/camiseta/copia.webp',
+      })
+    })
+    expect(itemsApi.fetchLinkImage).toHaveBeenCalledWith('https://cdn.realmadrid.com/camiseta.jpg')
+    expect(photos.uploadItemPhoto).toHaveBeenCalledWith(ID.camiseta, blob)
+    await waitFor(() => {
+      expect(row.querySelector('img')).toHaveAttribute(
+        'src',
+        'https://storage.local/copia-thumb.webp',
+      )
+    })
+  })
+
   it('en la fila: la miniatura y el dominio del enlace; sin nada, como siempre', async () => {
+    // La foto de la web se enseña desde su copia en Storage, nunca desde la tienda (QA H39).
+    vi.mocked(photos.signedPhotoUrl).mockResolvedValue('https://storage.local/copia-thumb.webp')
     renderInbox([
       item(ID.camiseta, 'Quiero la camiseta del Madrid', {
         url: URL_CAMISETA,
         urlTitle: 'Camiseta',
         imageUrl: 'https://cdn.realmadrid.com/camiseta.jpg',
+        webImagePath: 'u1/camiseta/copia.webp',
       }),
       item(ID.pizarra, 'Comprar pilas AA', { position: 2000 }),
     ])
@@ -326,10 +364,12 @@ describe('una foto y un enlace en cualquier ítem (diseño 15)', () => {
     const rows = within(await screen.findByRole('list', { name: 'Ítems' })).getAllByRole('listitem')
     const [conTodo, sinNada] = rows
     if (!conTodo || !sinNada) throw new Error('faltan filas')
-    expect(conTodo.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://cdn.realmadrid.com/camiseta.jpg',
-    )
+    await waitFor(() => {
+      expect(conTodo.querySelector('img')).toHaveAttribute(
+        'src',
+        'https://storage.local/copia-thumb.webp',
+      )
+    })
     expect(conTodo).toHaveTextContent('Enlace: shop.realmadrid.com')
     expect(sinNada.querySelector('img')).toBeNull()
     expect(sinNada).not.toHaveTextContent('Enlace')

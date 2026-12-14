@@ -3,6 +3,8 @@
 // El navegador no puede leer otra web (CORS), así que lo hace esta función.
 //
 // Entrada `{ url }`; salida `{ title, image, siteName, price, domain }` (todo puede ser `null`).
+// Con `{ image }`, la foto misma, en bytes, para copiarla a Storage (QA H39): así quien mira la
+// compra no le pide la foto a la tienda. 404 si no es una imagen o la web no la deja leer.
 // Sin JavaScript, como mucho 8 s, 2 MB y tres redirecciones, cada una revisada (`allowedUrl`): la
 // descarga y la lectura son las de `_shared/`, que comparte con `refresh-prices`.
 // Pide la sesión de un usuario: la puerta de Supabase verifica la firma del JWT (`verify_jwt`), pero
@@ -10,7 +12,7 @@
 // token sea de alguien con sesión (`role = authenticated`). Así no sirve de proxy abierto.
 
 import { allowedUrl, isUserToken, parseMetadata, type PageMetadata } from '../_shared/metadata.ts'
-import { fetchPage } from '../_shared/page.ts'
+import { fetchImage, fetchPage } from '../_shared/page.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -33,10 +35,32 @@ Deno.serve(async (request) => {
   if (!isUserToken(request.headers.get('authorization'))) return json({ error: 'session' }, 401)
 
   let raw: unknown
+  let image: unknown
   try {
-    raw = ((await request.json()) as { url?: unknown }).url
+    const body = (await request.json()) as { url?: unknown; image?: unknown }
+    raw = body.url
+    image = body.image
   } catch {
     return json({ error: 'body' }, 400)
+  }
+
+  if (image !== undefined) {
+    const target = typeof image === 'string' ? allowedUrl(image) : null
+    if (!target) return json({ error: 'url' }, 400)
+    try {
+      const found = await fetchImage(target)
+      if (!found) return json({ error: 'image' }, 404)
+      // Como bytes sueltos: así `functions.invoke` lo devuelve como Blob.
+      return new Response(found.bytes, {
+        headers: {
+          ...CORS,
+          'Content-Type': 'application/octet-stream',
+          'X-Image-Type': found.type,
+        },
+      })
+    } catch {
+      return json({ error: 'image' }, 404)
+    }
   }
   const start = typeof raw === 'string' ? allowedUrl(raw) : null
   if (!start) return json({ error: 'url' }, 400)

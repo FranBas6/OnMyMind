@@ -9,13 +9,17 @@ import type { Item, ItemImage } from '../types'
 
 /**
  * La imagen que se enseña de un ítem: su foto propia (URL firmada de Storage) o, si no la tiene,
- * la de la página de su enlace («De la web», diseño 15). `null` si no hay ninguna.
+ * la de la página de su enlace («De la web», diseño 15). La de la web se enseña desde su copia en
+ * Storage (`webImagePath`, QA H39), nunca desde la tienda: hasta que se copia
+ * (`useWebImageCopies`), no hay foto. `null` si no hay ninguna.
  */
 export function usePhotoSrc(
-  item: Pick<Item, 'imagePath' | 'imageUrl'>,
+  item: Pick<Item, 'imagePath' | 'imageUrl'> & Partial<Pick<Item, 'webImagePath'>>,
   size: 'thumb' | 'full',
 ): { src: string | null; fromWeb: boolean } {
-  const path = item.imagePath
+  const own = item.imagePath
+  const web = item.imageUrl !== null ? (item.webImagePath ?? null) : null
+  const path = own ?? web
   const signed = useQuery({
     queryKey: queryKeys.photo(path ?? '', size),
     queryFn: () => signedPhotoUrl(path ?? '', size),
@@ -23,8 +27,8 @@ export function usePhotoSrc(
     staleTime: (SIGNED_URL_SECONDS - 24 * 60 * 60) * 1000,
     gcTime: SIGNED_URL_SECONDS * 1000,
   })
-  if (path) return { src: signed.data ?? null, fromWeb: false }
-  return { src: item.imageUrl, fromWeb: item.imageUrl !== null }
+  const src = path ? (signed.data ?? null) : null
+  return { src, fromWeb: own === null && item.imageUrl !== null }
 }
 
 /** Una foto que se está subiendo (o que no se pudo subir). */

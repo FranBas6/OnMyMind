@@ -281,6 +281,7 @@ describe('«Bajaron esta mañana» (N3)', () => {
         store: 'Keychron',
         imageUrl: null,
         imagePath: null,
+        webImagePath: null,
         priceCents: 7900,
         previousPriceCents: 9900,
         currency: 'EUR',

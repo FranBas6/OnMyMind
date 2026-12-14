@@ -192,6 +192,7 @@ export async function updateItem(itemId: string, patch: ItemPatch): Promise<void
   if (patch.url !== undefined) row.url = patch.url
   if (patch.urlTitle !== undefined) row.url_title = patch.urlTitle
   if (patch.imageUrl !== undefined) row.image_url = patch.imageUrl
+  if (patch.webImagePath !== undefined) row.web_image_path = patch.webImagePath
   if (patch.recurrence !== undefined) row.recurrence = patch.recurrence
   if (patch.trial !== undefined) row.trial = patch.trial
   if (patch.autoPay !== undefined) row.auto_pay = patch.autoPay
@@ -315,6 +316,7 @@ export async function insertItems(items: readonly Item[]): Promise<void> {
       url_title: item.urlTitle,
       image_url: item.imageUrl,
       image_path: item.imagePath,
+      web_image_path: item.webImagePath ?? null,
       url_site: item.urlSite,
       price_cents: item.priceCents,
       currency: item.currency,
@@ -421,6 +423,26 @@ export async function fetchLinkMetadata(url: string): Promise<LinkMetadata> {
   }
   const parsed = linkMetadataSchema.safeParse(response.data)
   return parsed.success ? parsed.data : { title: null, image: null }
+}
+
+/**
+ * La foto de la página de un enlace, descargada por `fetch-metadata` (QA H39): el navegador no
+ * puede leerla de otra web (CORS), y así la tienda no ve quién la mira. `null` si no es una imagen
+ * o la web no deja; lanza si no hay red, para volver a intentarlo.
+ */
+export async function fetchLinkImage(imageUrl: string): Promise<Blob | null> {
+  const response = await supabase.functions.invoke<unknown>('fetch-metadata', {
+    body: { image: imageUrl },
+  })
+  const error: unknown = response.error
+  if (error) {
+    if (error instanceof FunctionsHttpError) {
+      const status = functionStatus(error)
+      if (status === 400 || status === 404) return null
+    }
+    throw new Error('fetch-metadata no contesta', { cause: error })
+  }
+  return response.data instanceof Blob && response.data.size > 0 ? response.data : null
 }
 
 /** El código HTTP con el que contestó la función (supabase-js deja la `Response` en `context`). */

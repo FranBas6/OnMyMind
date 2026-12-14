@@ -91,8 +91,9 @@ export function PrivacyPage() {
         <strong>Enlaces y fotos de tiendas:</strong> cuando pegas un enlace, OnMyMind visita esa
         página para traer su título, su foto y su precio, y vuelve a mirar el precio cada día si lo
         sigues (salvo en Amazon). Cómo lo hace, en <Link to="/bot">Sobre OnMyMindBot</Link>. La foto
-        de un producto se carga directamente de la web de la tienda, así que esa tienda ve tu
-        dirección IP al enseñarla, como al abrir su página.
+        de un producto se copia a OnMyMind la primera vez que se ve y desde entonces se enseña desde
+        aquí, así que la tienda no sabe quién la mira. Solo al pegar el enlace se pide la vista
+        previa a la tienda, como al abrir su página.
       </p>
       <p>
         <strong>Listas compartidas:</strong> lo que pones en una lista compartida lo ven las

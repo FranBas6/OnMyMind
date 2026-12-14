@@ -60,6 +60,7 @@ import type { WrittenDate } from '../add/writtenDate'
 import { pastedLinesSaved, type LineToSave } from '../add/pastedLines'
 import { firstFinalStatus, initialStatus } from '../status'
 import { countedItems, paymentSummary, paymentTotals } from '../payments/payments'
+import { useWebImageCopies } from '../media/useWebImageCopy'
 import { hasPrices, pendingTotals } from '../shopping/prices'
 import { childrenOf, sublistSummary, topLevel } from '../sublists/sublists'
 import type { Item, MovedItem } from '../types'
@@ -169,6 +170,8 @@ export function ListDetail({
   const style: ListStyle = inbox ? 'inbox' : view
 
   const all = items.data
+  // Las fotos de la web, copiadas a Storage la primera vez que se ven (QA H39).
+  useWebImageCopies(all)
   // Con eventos, el cambio de vista y los contadores de la agenda (diseño 25, B10).
   const hasEvents = all ? all.some((item) => item.kind === 'event') : list.counters.kinds.event > 0
   const viewSwitch =

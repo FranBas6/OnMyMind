@@ -299,7 +299,12 @@ function patchItem(item: Item, patch: CachePatch): Item {
   if (!next.chooseOne) next.chosenId = null
   if (patch.url !== undefined) next.url = patch.url
   if (patch.urlTitle !== undefined) next.urlTitle = patch.urlTitle
-  if (patch.imageUrl !== undefined) next.imageUrl = patch.imageUrl
+  if (patch.imageUrl !== undefined && patch.imageUrl !== item.imageUrl) {
+    next.imageUrl = patch.imageUrl
+    // Como `items_web_image_reset` (QA H39): otra foto de la web deja vieja la copia.
+    next.webImagePath = null
+  }
+  if (patch.webImagePath !== undefined) next.webImagePath = patch.webImagePath
   if (patch.recurrence !== undefined) next.recurrence = patch.recurrence
   if (patch.trial !== undefined) next.trial = patch.trial
   if (patch.autoPay !== undefined) next.autoPay = patch.autoPay
@@ -610,6 +615,9 @@ const updateItemMutation = durableMutation(itemMutationKey('update'), (queryClie
       if (patch.url !== undefined) previous.url = before.url
       if (patch.urlTitle !== undefined) previous.urlTitle = before.urlTitle
       if (patch.imageUrl !== undefined) previous.imageUrl = before.imageUrl
+      if (patch.webImagePath !== undefined || patch.imageUrl !== undefined) {
+        previous.webImagePath = before.webImagePath ?? null
+      }
       if (patch.recurrence !== undefined) previous.recurrence = before.recurrence
       if (patch.urlSite !== undefined) previous.urlSite = before.urlSite
       if (patch.currency !== undefined) previous.currency = before.currency

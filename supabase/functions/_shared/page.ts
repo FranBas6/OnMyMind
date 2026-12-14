@@ -182,3 +182,76 @@ async function readLimited(
   await reader.cancel()
   return html + decoder.decode()
 }
+
+/** La foto de un producto: como mucho 5 MB y solo formatos de imagen que pinta el navegador. */
+const IMAGE_MAX_BYTES = 5_000_000
+const IMAGE_TYPE = /^image\/(jpeg|png|webp|gif|avif)/i
+
+/**
+ * La foto de la página de un enlace, para copiarla a Storage (QA H39): así quien mira la compra no
+ * le manda su IP a la tienda. Con las mismas protecciones que una página: direcciones internas (por
+ * el nombre y por el DNS), `robots.txt`, tres redirecciones y 8 s. `null` si no es una imagen, si
+ * pesa demasiado o si la web no deja.
+ */
+export async function fetchImage(
+  start: URL,
+  allow: Allow = allowedUrl,
+  resolve: ResolveHost | null = resolveWithDeno,
+): Promise<{ bytes: Uint8Array<ArrayBuffer>; type: string } | null> {
+  const signal = AbortSignal.timeout(TIMEOUT_MS)
+  let url = start
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    if (resolve && !(await resolvesPublic(url.hostname, resolve))) return null
+    if (!(await robotsLetRead(url, allow, resolve))) return null
+    const response = await fetch(url, {
+      redirect: 'manual',
+      signal,
+      headers: {
+        'User-Agent': USER_AGENT,
+        Accept: 'image/webp,image/jpeg,image/png,image/*;q=0.8',
+      },
+    })
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location')
+      await response.body?.cancel()
+      const next = location ? allow(new URL(location, url).href) : null
+      if (!next) return null
+      url = next
+      continue
+    }
+    const type = response.headers.get('content-type') ?? ''
+    const length = Number(response.headers.get('content-length') ?? '0')
+    if (!response.ok || !IMAGE_TYPE.test(type) || length > IMAGE_MAX_BYTES) {
+      await response.body?.cancel()
+      return null
+    }
+    const bytes = await readBytes(response, IMAGE_MAX_BYTES)
+    return bytes ? { bytes, type: type.split(';')[0]?.trim() ?? type } : null
+  }
+  return null
+}
+
+/** Todos los bytes, o `null` si pasan de `max`. */
+async function readBytes(response: Response, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  const reader = response.body?.getReader()
+  if (!reader) return null
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes
+}

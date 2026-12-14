@@ -11,6 +11,8 @@ export interface ViewerPhoto {
   key: string
   path: string | null
   url: string | null
+  /** La copia en Storage de la foto de la web (QA H39). */
+  webPath?: string | null
 }
 
 interface PhotoViewerProps {
@@ -261,7 +263,10 @@ function PhotoImage({
   size?: 'thumb' | 'full'
   className?: string
 }) {
-  const { src } = usePhotoSrc({ imagePath: photo.path, imageUrl: photo.url }, size)
+  const { src } = usePhotoSrc(
+    { imagePath: photo.path, imageUrl: photo.url, webImagePath: photo.webPath ?? null },
+    size,
+  )
   if (!src) return null
   return (
     <img

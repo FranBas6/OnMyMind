@@ -68,6 +68,11 @@ export interface Item {
   imageUrl: string | null
   /** Su foto propia en Storage (`item-images`); si la hay, manda sobre `imageUrl`. */
   imagePath: string | null
+  /**
+   * La copia en Storage de `imageUrl` (QA H39): lo que se enseña, para no pedirle la foto a la
+   * tienda. Opcional: lo guardado antes en la caché no lo trae; hasta copiarla, no se enseña.
+   */
+  webImagePath?: string | null
   /** El nombre de la web del enlace (`og:site_name`): en una compra, la tienda (2.1). */
   urlSite: string | null
   /** El precio de una compra, en céntimos (2.1, diseño 16). Solo lo tienen las compras. */
@@ -200,6 +205,8 @@ export interface ItemPatch {
   url?: string | null
   urlTitle?: string | null
   imageUrl?: string | null
+  /** La copia de la foto de la web (QA H39). */
+  webImagePath?: string | null
   urlSite?: string | null
   /** El precio va siempre con su origen (y su moneda, si viene de la web): el trigger los copia. */
   priceCents?: number | null

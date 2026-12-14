@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useState, type KeyboardEvent } from 'react'
 
-import { FilterChips, ItemWorkspace, useLingering } from '@/features/items'
+import { FilterChips, ItemWorkspace, useLingering, useWebImageCopies } from '@/features/items'
 import { ARCHIVED_SECTION_ID, ArchivedListSheet, type List } from '@/features/lists'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { OFFLINE_MESSAGE } from '@/lib/query/errors'
@@ -64,6 +64,8 @@ export function SearchView({ query, onQueryChange, openItemId, onOpenItem }: Sea
 
   const typed = searchTerms(text).length > 0
   const results = outcome?.sections.flatMap((section) => section.results) ?? []
+  // Las fotos de la web de lo que se ve, copiadas a Storage (QA H39); no las de toda la cuenta.
+  useWebImageCopies(results.map((result) => result.item))
 
   const openList = (list: List) => {
     if (!list.archivedAt) {

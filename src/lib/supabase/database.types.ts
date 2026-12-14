@@ -354,6 +354,7 @@ export type Database = {
           url: string | null
           url_site: string | null
           url_title: string | null
+          web_image_path: string | null
           in_hidden_list: boolean | null
         }
         Insert: {
@@ -399,6 +400,7 @@ export type Database = {
           url?: string | null
           url_site?: string | null
           url_title?: string | null
+          web_image_path?: string | null
         }
         Update: {
           all_day?: boolean
@@ -443,6 +445,7 @@ export type Database = {
           url?: string | null
           url_site?: string | null
           url_title?: string | null
+          web_image_path?: string | null
         }
         Relationships: [
           {
@@ -1127,6 +1130,7 @@ export type Database = {
           price_cents: number
           store: string
           title: string
+          web_image_path: string
         }[]
       }
       new_calendar_token: { Args: Record<PropertyKey, never>; Returns: string }

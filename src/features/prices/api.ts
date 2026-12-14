@@ -84,6 +84,8 @@ export interface PriceDrop {
   store: string | null
   imageUrl: string | null
   imagePath: string | null
+  /** La copia de la foto de la web (QA H39). */
+  webImagePath: string | null
   priceCents: number
   previousPriceCents: number
   currency: string
@@ -101,6 +103,7 @@ export async function fetchPriceDrops(): Promise<PriceDrop[]> {
     store: row.store,
     imageUrl: row.image_url,
     imagePath: row.image_path,
+    webImagePath: row.web_image_path,
     priceCents: row.price_cents,
     previousPriceCents: row.previous_price_cents,
     currency: row.currency,
