@@ -70,8 +70,10 @@ export function PrivacyPage() {
           en {LEGAL.dataRegion}.
         </li>
         <li>
-          <strong>Cloudflare</strong>: sirve la aplicación web y, al entrar, comprueba que no eres
-          un robot (Turnstile), con tu dirección IP y datos de tu navegador.
+          <strong>Cloudflare</strong>: sirve la aplicación web; al entrar, comprueba que no eres un
+          robot (Turnstile), con tu dirección IP y datos de tu navegador; y cuenta las visitas (Web
+          Analytics), sin cookies y sin identificarte: qué páginas se abren, desde qué país y con
+          qué navegador, en total.
         </li>
         <li>
           <strong>Resend</strong>: envía los emails con los códigos de acceso.
@@ -144,7 +146,8 @@ export function PrivacyPage() {
         OnMyMind no usa cookies. Guarda en tu navegador solo lo necesario para funcionar: tu sesión,
         el tema, una copia de tus datos para poder usar la app sin conexión y los cambios pendientes
         de enviar. Al cerrar sesión se borran la sesión y la copia. No hay cookies de terceros, ni
-        de analítica, ni de publicidad, así que no hace falta aceptar nada.
+        de analítica, ni de publicidad, así que no hace falta aceptar nada: las visitas se cuentan
+        sin cookies ni nada guardado en tu aparato.
       </p>
 
       <h2>Cambios</h2>
