@@ -18,7 +18,7 @@ export function PrivacyPage() {
 
       <h2>Responsable</h2>
       <p>
-        {LEGAL.owner}. Contacto: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
+        {LEGAL.owner}. Contacto: <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a>.
       </p>
 
       <h2>Qué datos se guardan</h2>
@@ -124,9 +124,10 @@ export function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Para lo demás, escribe a <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. Si crees que
-        no se han respetado tus derechos, puedes reclamar ante la Agencia Española de Protección de
-        Datos (<a href="https://www.aepd.es">aepd.es</a>).
+        Para lo demás, escribe a <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a>.
+        Te contestaremos en un mes como mucho. Si crees que no se han respetado tus derechos, puedes
+        reclamar ante la Agencia Española de Protección de Datos (
+        <a href="https://www.aepd.es">aepd.es</a>).
       </p>
 
       <h2>Edad mínima</h2>
