@@ -10,10 +10,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.116.0'
 
 import { buildCalendar, parseFeed, tokenFromPath } from './ical.ts'
+import { secretKey } from '../_shared/keys.ts'
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
-  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  // La clave secreta nueva o, mientras exista, la antigua (plan 08).
+  secretKey(),
   { auth: { persistSession: false, autoRefreshToken: false } },
 )
 

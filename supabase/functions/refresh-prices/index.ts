@@ -14,6 +14,7 @@ import { allowedUrl } from '../_shared/metadata.ts'
 import { fetchPage } from '../_shared/page.ts'
 import { deliver } from '../_shared/webpush.ts'
 import { pagePrice, planDrops, type PriceDrop, toDueCheck, toPriceDrop } from './prices.ts'
+import { secretKey } from '../_shared/keys.ts'
 
 /** Cuántas compras mira cada llamada: con 8 s como mucho por página, cabe de sobra en un minuto. */
 const BATCH = 5
@@ -24,7 +25,8 @@ const DROP_TTL_SECONDS = 12 * 60 * 60
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
-  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  // La clave secreta nueva o, mientras exista, la antigua (plan 08).
+  secretKey(),
   { auth: { persistSession: false, autoRefreshToken: false } },
 )
 

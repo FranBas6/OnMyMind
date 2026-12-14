@@ -19,6 +19,7 @@ import {
   toDueReminder,
   toSummaryEntry,
 } from './messages.ts'
+import { secretKey } from '../_shared/keys.ts'
 
 /** Un aviso que llega tarde ya no sirve: el servicio de push lo tira si el móvil no lo recoge. */
 const REMINDER_TTL_SECONDS = 60 * 60
@@ -26,7 +27,8 @@ const SUMMARY_TTL_SECONDS = 4 * 60 * 60
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
-  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  // La clave secreta nueva o, mientras exista, la antigua (plan 08).
+  secretKey(),
   { auth: { persistSession: false, autoRefreshToken: false } },
 )
 

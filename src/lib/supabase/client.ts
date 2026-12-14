@@ -11,13 +11,16 @@ function requireEnv(name: SupabaseEnvVar): string {
     throw new Error(
       `[supabase] Falta la variable de entorno ${name}. ` +
         'Copia .env.example a .env.local y rellénala ' +
-        '(en local, `pnpm exec supabase status` muestra la API URL y la anon key).',
+        '(en local, `pnpm exec supabase status` muestra la API URL y la clave «Publishable»).',
     )
   }
   return value
 }
 
-/** La dirección y la clave pública, para lo que no pasa por el cliente (subir con progreso, 6.1). */
+/**
+ * La dirección y la clave pública (la nueva, `sb_publishable_…`: va en `apikey`), para lo que no
+ * pasa por el cliente (subir con progreso, 6.1).
+ */
 export const SUPABASE_URL = requireEnv('VITE_SUPABASE_URL')
 export const SUPABASE_ANON_KEY = requireEnv('VITE_SUPABASE_ANON_KEY')
 
