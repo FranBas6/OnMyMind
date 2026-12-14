@@ -50,5 +50,14 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/app/main.tsx"></script>
+    <!--
+      Cloudflare Web Analytics (plan 08, paso 4): cuenta las visitas sin cookies. El token es público
+      (cualquiera lo ve en la página); la CSP de `_headers` permite su script y sus envíos.
+    -->
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "da0c28f694ea415c9b6c59ac8ea2cb50"}'
+    ></script>
   </body>
 </html>
