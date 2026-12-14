@@ -341,7 +341,8 @@ describe('una foto y un enlace en cualquier ítem (diseño 15)', () => {
     expect(itemsApi.fetchLinkImage).toHaveBeenCalledWith('https://cdn.realmadrid.com/camiseta.jpg')
     expect(photos.uploadItemPhoto).toHaveBeenCalledWith(ID.camiseta, blob)
     await waitFor(() => {
-      expect(row.querySelector('img')).toHaveAttribute(
+      const [current] = within(screen.getByRole('list', { name: 'Ítems' })).getAllByRole('listitem')
+      expect(current?.querySelector('img')).toHaveAttribute(
         'src',
         'https://storage.local/copia-thumb.webp',
       )
@@ -361,15 +362,19 @@ describe('una foto y un enlace en cualquier ítem (diseño 15)', () => {
       item(ID.pizarra, 'Comprar pilas AA', { position: 2000 }),
     ])
 
-    const rows = within(await screen.findByRole('list', { name: 'Ítems' })).getAllByRole('listitem')
-    const [conTodo, sinNada] = rows
-    if (!conTodo || !sinNada) throw new Error('faltan filas')
-    await waitFor(() => {
-      expect(conTodo.querySelector('img')).toHaveAttribute(
+    // Las filas se buscan otra vez en cada intento: con la suite entera cargando el equipo, la
+    // lista puede volver a pintarse, y una fila guardada antes ya no sería la de la pantalla.
+    const rows = async () =>
+      within(await screen.findByRole('list', { name: 'Ítems' })).getAllByRole('listitem')
+    await waitFor(async () => {
+      const [first] = await rows()
+      expect(first?.querySelector('img')).toHaveAttribute(
         'src',
         'https://storage.local/copia-thumb.webp',
       )
     })
+    const [conTodo, sinNada] = await rows()
+    if (!conTodo || !sinNada) throw new Error('faltan filas')
     expect(conTodo).toHaveTextContent('Enlace: shop.realmadrid.com')
     expect(sinNada.querySelector('img')).toBeNull()
     expect(sinNada).not.toHaveTextContent('Enlace')
