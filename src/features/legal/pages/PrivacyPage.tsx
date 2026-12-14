@@ -60,8 +60,9 @@ export function PrivacyPage() {
 
       <h2>Quién más los trata</h2>
       <p>
-        Unos pocos proveedores, solo para que la app funcione y con contratos que les obligan a
-        protegerlos:
+        Unos pocos proveedores, solo para que la app funcione. Supabase, Cloudflare y Resend los
+        tratan por encargo nuestro, con un contrato (acuerdo de tratamiento de datos) que les obliga
+        a protegerlos y a usarlos solo para eso:
       </p>
       <ul>
         <li>
@@ -69,17 +70,19 @@ export function PrivacyPage() {
           en {LEGAL.dataRegion}.
         </li>
         <li>
-          <strong>Cloudflare</strong>: sirve la aplicación web.
+          <strong>Cloudflare</strong>: sirve la aplicación web y, al entrar, comprueba que no eres
+          un robot (Turnstile), con tu dirección IP y datos de tu navegador.
         </li>
         <li>
           <strong>Resend</strong>: envía los emails con los códigos de acceso.
         </li>
         <li>
-          <strong>Google</strong>: solo si eliges «Continuar con Google».
+          <strong>Google</strong>: solo si eliges «Continuar con Google». Para eso Google trata tus
+          datos por su cuenta, con su propia política de privacidad.
         </li>
         <li>
           <strong>Apple, Google o Mozilla</strong>: hacen llegar las notificaciones a tu aparato, si
-          activas los avisos.
+          activas los avisos, con sus propias normas de privacidad.
         </li>
       </ul>
       <p>
