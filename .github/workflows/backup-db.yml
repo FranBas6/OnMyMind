@@ -5,13 +5,16 @@
 #   2. los CIFRA con una contraseña (el repositorio es PÚBLICO: sin cifrar, cualquiera con cuenta de
 #      GitHub podría descargar los datos de los usuarios);
 #   3. los guarda como artefacto de esta ejecución durante 30 días.
-# Las fotos y los documentos (Storage) no van aquí: solo sus filas (plan 08, paso 2).
+# Un segundo trabajo copia igual los archivos de Storage (plan 08, paso 2): las fotos y los
+# documentos de los usuarios (buckets `item-images` e `item-files`), que el volcado no incluye.
 #
 # Secretos del repositorio (Settings → Secrets and variables → Actions), los pone Fran:
 #   SUPABASE_DB_URL     cadena de conexión «Session pooler» de producción (Supabase → Connect), con la
 #                       contraseña de la base de datos.
 #   BACKUP_PASSPHRASE   contraseña larga para cifrar. Guardarla en el gestor de contraseñas: sin ella
 #                       las copias no se pueden abrir.
+#   SUPABASE_SERVICE_ROLE_KEY  la clave `service_role` (Supabase → Project Settings → API Keys), solo
+#                       para descargar los archivos de Storage, que son privados.
 #
 # Restaurar (en local, nunca a ciegas contra producción):
 #   1. Descargar el artefacto «db-backup-AAAA-MM-DD» de la ejecución (Actions → «Copia de la base de datos»).
@@ -22,6 +25,9 @@
 #   3. Cargar (guía oficial «Backup and restore using the CLI» de Supabase):
 #      psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file schema.sql \
 #           --command 'SET session_replication_role = replica' --file data.sql --dbname "<cadena de destino>"
+#   Storage: el artefacto «storage-backup-AAAA-MM-DD» se descifra igual y trae una carpeta por bucket con
+#   los archivos en su ruta (`item-images/<usuario>/<cosa>/<foto>.webp`); se vuelven a subir a esas mismas
+#   rutas (por ejemplo, `supabase storage cp -r`), después de restaurar la base.
 #
 # Nota: GitHub desactiva las tareas programadas de un repositorio público tras 60 días sin actividad;
 # si pasa, se reactiva desde la pestaña Actions.
@@ -81,5 +87,73 @@ jobs:
         with:
           name: db-backup-${{ env.FECHA }}
           path: backup.tar.gz.enc
+          retention-days: 30
+          if-no-files-found: error
+
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar los archivos de Storage
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL}" ]; then echo "Falta el secreto SUPABASE_DB_URL"; exit 1; fi
+          if [ -z "${SERVICE_KEY}" ]; then echo "Falta el secreto SUPABASE_SERVICE_ROLE_KEY"; exit 1; fi
+          # Qué hay que copiar: la lista sale de la base. La dirección del proyecto, de la cadena de
+          # conexión del pooler («postgres.<ref>:…»).
+          psql "$SUPABASE_DB_URL" --no-psqlrc --tuples-only --no-align --field-separator=$'\t' \
+            --command "select bucket_id, name from storage.objects where bucket_id in ('item-images', 'item-files') order by 1, 2" \
+            > objects.tsv
+          export SUPABASE_URL="https://$(sed -E 's#^.*//postgres\.([a-z0-9]+):.*$#\1#' <<< "$SUPABASE_DB_URL").supabase.co"
+          python3 - <<'PY'
+          import os, pathlib, urllib.parse, urllib.request
+          base = os.environ['SUPABASE_URL'] + '/storage/v1/object/'
+          key = os.environ['SERVICE_KEY']
+          done = failed = size = 0
+          for line in pathlib.Path('objects.tsv').read_text().splitlines():
+              if '\t' not in line:
+                  continue
+              bucket, name = line.split('\t', 1)
+              url = base + urllib.parse.quote(bucket) + '/' + urllib.parse.quote(name)
+              request = urllib.request.Request(url, headers={'Authorization': f'Bearer {key}', 'apikey': key})
+              try:
+                  with urllib.request.urlopen(request, timeout=60) as response:
+                      data = response.read()
+              except Exception:
+                  failed += 1
+                  continue
+              target = pathlib.Path('storage') / bucket / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+              done += 1
+              size += len(data)
+          # Solo cuántos y cuánto: ni nombres ni rutas salen al registro, que es público.
+          print(f'Archivos copiados: {done} ({size} bytes); sin poder copiar: {failed}')
+          if failed:
+              raise SystemExit(1)
+          PY
+          rm objects.tsv
+          mkdir -p storage
+
+      - name: Cifrar
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_PASSPHRASE}" ]; then echo "Falta el secreto BACKUP_PASSPHRASE"; exit 1; fi
+          tar czf storage.tar.gz storage
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE \
+              -in storage.tar.gz -out storage.tar.gz.enc
+          rm -rf storage storage.tar.gz
+          echo "FECHA=$(date -u +%F)" >> "$GITHUB_ENV"
+          ls -l storage.tar.gz.enc
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storage-backup-${{ env.FECHA }}
+          path: storage.tar.gz.enc
           retention-days: 30
           if-no-files-found: error
