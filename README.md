@@ -92,8 +92,9 @@ side by side. The app is in Spanish; it is the one I use every day.
   replayed in order when the connection returns. Optimistic updates everywhere, with rollback.
 - **Security in the database, not in the client.** Row Level Security on every table, with the
   sharing rules (who sees a list, who can change the list itself and who can only work with what
-  is inside it) enforced in PostgreSQL and covered by pgTAP tests. A strict Content Security Policy with no third-party
-  scripts.
+  is inside it) enforced in PostgreSQL and covered by pgTAP tests. A strict Content Security
+  Policy: no inline scripts, and only two from outside, both Cloudflare's (the sign-in captcha and
+  the cookieless analytics).
 - **Client-side encryption.** Protected notes are encrypted with AES-GCM before they leave the
   device. The vault key is wrapped with PBKDF2 (600,000 iterations) from the private key, and
   with the WebAuthn PRF extension so Face ID can unlock it. The database only ever sees
@@ -106,8 +107,14 @@ side by side. The app is in Spanish; it is the one I use every day.
 - **A well-behaved bot.** The page reader always identifies itself, obeys each shop's
   `robots.txt`, explains at `/bot` what it reads and how to opt out, and refuses internal
   addresses, checking where a domain actually resolves to, not just how it is written.
-- **A light first load.** Nothing loaded at start-up imports a feature's screens: the sign-in page
-  downloads a third less than the whole app, and the rest arrives with each screen.
+- **A light first load.** Nothing loaded at start-up imports a feature's screens, which cut what
+  the sign-in page downloads by over a third; the rest arrives with each screen.
+- **Error reports without personal data.** Sentry is only downloaded when something fails, and an
+  allow-list rebuilds every report before it leaves: the error, the screen and the browser, never
+  what people write, who they are or their IP. A test runs the real library and checks what goes
+  over the network. Scheduled functions report their failures too.
+- **Shops never see who is looking.** Product photos are copied once to private storage through an
+  Edge Function and served from there, so opening a shared list does not reveal anyone's IP.
 - **Charges that record themselves.** A PostgreSQL function scheduled with `pg_cron` records
   each direct-debit charge with its date and moves the payment on to the next one, without anyone
   opening the app; if months were missed it records each of them, and never the same one twice.
@@ -131,13 +138,16 @@ side by side. The app is in Spanish; it is the one I use every day.
 - **Code that is easy to find your way around.** Organised by feature (lists, Today, sharing,
   the private features…) and, for the largest one, items, by topic: notes, events, purchases,
   payments, photos and documents, each with its logic, components and tests side by side.
-- **Tested at every level.** Over 1,300 app tests (Vitest and Testing Library, written from the
+- **Tested at every level.** Over 1,300 app and Edge Function tests (Vitest and Testing Library, written from the
   user's point of view), over 450 database tests (pgTAP) for RLS and SQL functions, and an
   end-to-end pass in a real browser, CSP included, before a session is closed. Every database
   change is a migration with its own tests.
 - **QA before launch.** A full test pass of the app (functionality, accessibility, security,
   performance and legal) found 50 issues; they were fixed in ten batches, each one tested before
   it was merged.
+- **Ready for things to go wrong.** A GitHub Action backs up the database and the uploaded files
+  every night, encrypted, and keeps them for 30 days. The first backup was downloaded, decrypted
+  and checked table by table.
 - **Tools.** Besides the usual ones, I use AI assistants (Claude Code and Claude Design) to
   speed up implementation and design iterations, always within the plans, rules and checks
   above.
@@ -146,7 +156,7 @@ side by side. The app is in Spanish; it is the one I use every day.
 
 | Phases | ADRs | Migrations | Design iterations | App tests | Database tests |
 | :----: | :--: | :--------: | :---------------: | :-------: | :------------: |
-|   6    |  13  |     39     |        31         |   1,302   |      457       |
+|   6    |  13  |     40     |        31         |   1,328   |      462       |
 
 ## Tech stack
 
@@ -157,6 +167,7 @@ side by side. The app is in Spanish; it is the one I use every day.
 | Back end  | Supabase: PostgreSQL with RLS, Auth, Storage, Realtime and Edge Functions (Deno) |
 | App       | PWA with its own service worker, IndexedDB cache, Web Push, WebAuthn             |
 | Quality   | Vitest, Testing Library, pgTAP, ESLint (type-checked), Prettier, Husky           |
+| Running   | Cloudflare Pages, Web Analytics and Turnstile, GitHub Actions, Sentry, Resend    |
 
 ---
 

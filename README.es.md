@@ -93,7 +93,8 @@ compras y eventos. La uso a diario.
 - **La seguridad, en la base y no en el cliente.** Row Level Security en todas las tablas: las
   reglas de compartir (quién ve una lista, quién puede cambiar la lista y quién solo lo de
   dentro) las impone PostgreSQL y las cubren tests de pgTAP. Una Content Security Policy
-  estricta, sin scripts de terceros.
+  estricta: ningún script en línea y solo dos de fuera, los dos de Cloudflare (el anti-robots del
+  acceso y la analítica sin cookies).
 - **Cifrado en el aparato.** Las notas protegidas se cifran con AES-GCM antes de salir del
   aparato. La clave de la caja se envuelve con PBKDF2 (600.000 vueltas) a partir de la clave
   privada, y con la extensión PRF de WebAuthn para que Face ID la abra. La base solo ve texto
@@ -107,8 +108,15 @@ compras y eventos. La uso a diario.
   `robots.txt` de cada tienda, explica en `/bot` qué lee y cómo pedir que no lo haga, y no visita
   direcciones internas, comprobando a dónde lleva de verdad un dominio y no solo cómo se escribe.
 - **Una primera carga ligera.** Nada de lo que se carga al arrancar importa las pantallas de una
-  funcionalidad: el acceso descarga un tercio menos que la app entera, y el resto llega con cada
+  funcionalidad: así el acceso pasó a descargar más de un tercio menos, y el resto llega con cada
   pantalla.
+- **Avisos de errores sin datos personales.** Sentry solo se descarga cuando algo falla, y una
+  lista blanca rehace cada aviso antes de que salga: el error, la pantalla y el navegador, nunca
+  lo que se escribe, quién es ni su IP. Un test usa la librería real y mira lo que sale por la
+  red. Las funciones programadas también avisan de sus fallos.
+- **Las tiendas no ven quién mira.** Las fotos de producto se copian una vez a un almacén privado
+  con una Edge Function y se sirven desde ahí: abrir una lista compartida no le da a la tienda la
+  IP de nadie.
 - **Cobros que se apuntan solos.** Una función de PostgreSQL programada con `pg_cron` apunta
   cada cobro domiciliado con su fecha y pasa el pago al siguiente, sin que nadie abra la app; si
   lleva meses sin pasar, apunta cada uno de los que faltaban, y nunca dos veces el mismo.
@@ -134,13 +142,16 @@ compras y eventos. La uso a diario.
 - **Un código fácil de recorrer.** Organizado por funcionalidades (listas, Hoy, compartir, lo
   privado…) y, la más grande, la de los ítems, por temas: notas, eventos, compras, pagos, fotos y
   documentos, cada uno con su lógica, sus componentes y sus tests al lado.
-- **Tests a todos los niveles.** Más de 1.300 tests de la app (Vitest y Testing Library, desde el
+- **Tests a todos los niveles.** Más de 1.300 tests de la app y las Edge Functions (Vitest y Testing Library, desde el
   punto de vista de quien la usa), más de 450 de la base (pgTAP) para RLS y las funciones SQL, y
   una pasada de punta a punta en un navegador de verdad, con la CSP, antes de cerrar cada
   sesión. Cada cambio en la base es una migración con sus tests.
 - **QA antes de lanzar.** Un testeo completo de la app (funciones, accesibilidad, seguridad,
   rendimiento y lo legal) encontró 50 hallazgos; se arreglaron en diez lotes, cada uno probado
   antes de integrarlo.
+- **Preparada por si algo va mal.** Una GitHub Action copia cada noche la base y los archivos
+  subidos, cifrados, y los guarda 30 días. La primera copia se descargó, se descifró y se revisó
+  tabla por tabla.
 - **Herramientas.** Además de las de siempre, uso asistentes de IA (Claude Code y Claude Design)
   para ir más rápido al implementar y al iterar el diseño, siempre dentro de los planes, las
   reglas y las comprobaciones de arriba.
@@ -149,7 +160,7 @@ compras y eventos. La uso a diario.
 
 | Fases | ADRs | Migraciones | Entregas de diseño | Tests de la app | Tests de la base |
 | :---: | :--: | :---------: | :----------------: | :-------------: | :--------------: |
-|   6   |  13  |     39      |         31         |      1.302      |       457        |
+|   6   |  13  |     40      |         31         |      1.328      |       462        |
 
 ## Con qué está hecha
 
@@ -160,6 +171,7 @@ compras y eventos. La uso a diario.
 | Servidor | Supabase: PostgreSQL con RLS, Auth, Storage, Realtime y Edge Functions (Deno) |
 | App      | PWA con su propio service worker, caché en IndexedDB, Web Push, WebAuthn      |
 | Calidad  | Vitest, Testing Library, pgTAP, ESLint (con tipos), Prettier, Husky           |
+| Servicio | Cloudflare Pages, Web Analytics y Turnstile, GitHub Actions, Sentry, Resend   |
 
 ---
 
