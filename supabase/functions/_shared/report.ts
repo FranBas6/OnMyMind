@@ -4,7 +4,7 @@
 
 /** El mismo proyecto que la app (`src/lib/errors/config.ts`). No es secreta. Vacía = apagado. */
 export const SENTRY_DSN =
-  'https://72c39fd3367f711fedb7d8057523ce3d@o4512611429842944.ingest.de.sentry.io/4512611434233937' as string
+  'https://e8a888b808c2c1ab0fbfd95cf0bdecee@o4512611476832256.ingest.de.sentry.io/4512611478536272' as string
 
 /** `send-reminders` corre cada minuto: un fallo que dura no puede gastar el cupo del mes. */
 const QUIET_MS = 60 * 60 * 1000
