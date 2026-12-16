@@ -14,6 +14,9 @@ import { VitePWA } from 'vite-plugin-pwa'
  */
 const BUILD_TIME = new Date().toISOString()
 
+/** El commit publicado (lo pone Cloudflare Pages): acompaña a los avisos de error de Sentry. */
+const COMMIT = process.env.CF_PAGES_COMMIT_SHA ?? 'local'
+
 /**
  * El `index.html` publicado sale sin comentarios (QA H51): explican cosas a quien mantiene el código
  * (la CSP, el Open Graph), no a quien mira la página. En el código fuente se quedan.
@@ -50,6 +53,7 @@ function versionFile(): Plugin {
 export default defineConfig({
   define: {
     __APP_BUILD_TIME__: JSON.stringify(BUILD_TIME),
+    __APP_COMMIT__: JSON.stringify(COMMIT),
   },
   plugins: [
     versionFile(),

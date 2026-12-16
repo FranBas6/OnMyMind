@@ -3,6 +3,7 @@ import { CloudOff } from 'lucide-react'
 import { useEffect } from 'react'
 
 import { EmptyState } from '@/components/feedback/EmptyState'
+import { reportError } from '@/lib/errors/report'
 
 /**
  * Lo que se ve cuando algo falla al pintar una pantalla (QA H20; texto aprobado por Fran,
@@ -16,6 +17,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   useEffect(() => {
     // En la consola, para quien depure; al usuario no se le enseña el detalle técnico.
     console.error(error)
+    reportError(error, 'screen')
   }, [error])
 
   return (

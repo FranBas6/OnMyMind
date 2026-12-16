@@ -60,9 +60,9 @@ export function PrivacyPage() {
 
       <h2>Quién más los trata</h2>
       <p>
-        Unos pocos proveedores, solo para que la app funcione. Supabase, Cloudflare y Resend los
-        tratan por encargo nuestro, con un contrato (acuerdo de tratamiento de datos) que les obliga
-        a protegerlos y a usarlos solo para eso:
+        Unos pocos proveedores, solo para que la app funcione. Supabase, Cloudflare, Resend y Sentry
+        los tratan por encargo nuestro, con un contrato (acuerdo de tratamiento de datos) que les
+        obliga a protegerlos y a usarlos solo para eso:
       </p>
       <ul>
         <li>
@@ -77,6 +77,11 @@ export function PrivacyPage() {
         </li>
         <li>
           <strong>Resend</strong>: envía los emails con los códigos de acceso.
+        </li>
+        <li>
+          <strong>Sentry</strong>: nos avisa cuando la app falla. Recibe el error, en qué pantalla
+          pasó y qué navegador usas; nunca lo que escribes, tu nombre ni tu email. Los avisos se
+          guardan en la Unión Europea (Alemania).
         </li>
         <li>
           <strong>Google</strong>: solo si eliges «Continuar con Google». Para eso Google trata tus

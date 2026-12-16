@@ -15,6 +15,7 @@ import { fetchPage } from '../_shared/page.ts'
 import { deliver } from '../_shared/webpush.ts'
 import { pagePrice, planDrops, type PriceDrop, toDueCheck, toPriceDrop } from './prices.ts'
 import { secretKey } from '../_shared/keys.ts'
+import { reportFailure } from '../_shared/report.ts'
 
 /** Cuántas compras mira cada llamada: con 8 s como mucho por página, cabe de sobra en un minuto. */
 const BATCH = 5
@@ -63,7 +64,10 @@ Deno.serve(async (request) => {
   const { data: valid, error: verifyError } = await supabase.rpc('verify_cron_secret', {
     p_secret: secret,
   })
-  if (verifyError) return json({ error: 'verify' }, 500)
+  if (verifyError) {
+    await reportFailure('refresh-prices', 'verify', verifyError)
+    return json({ error: 'verify' }, 500)
+  }
   if (valid !== true) return json({ error: 'secret' }, 401)
 
   const { data: due, error: dueError } = await supabase.rpc('price_checks_due', {
@@ -71,6 +75,7 @@ Deno.serve(async (request) => {
   })
   if (dueError) {
     console.error('due', dueError.message)
+    await reportFailure('refresh-prices', 'due', dueError)
     return json({ error: 'due' }, 500)
   }
   const checks = ((due ?? []) as unknown[]).map(toDueCheck).filter((check) => check !== null)
@@ -97,6 +102,7 @@ Deno.serve(async (request) => {
     })
     if (error) {
       console.error('record', error.message)
+      await reportFailure('refresh-prices', 'record', error)
       continue
     }
     if (price) prices += 1
@@ -122,6 +128,7 @@ Deno.serve(async (request) => {
     return json({ checked: checks.length, prices, failures, drops: drops.length, sent, removed })
   } catch (error) {
     console.error(String(error))
+    await reportFailure('refresh-prices', 'deliver', error)
     return json({ error: 'push' }, 500)
   }
 })

@@ -4,6 +4,8 @@
 
 /** Cuándo se hizo esta versión de la app (ISO), inyectado por `vite.config.ts`. */
 declare const __APP_BUILD_TIME__: string
+/** El commit publicado, o `local` (plan 08, paso 7). */
+declare const __APP_COMMIT__: string
 
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string | undefined

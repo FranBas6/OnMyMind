@@ -20,6 +20,7 @@ import {
   toSummaryEntry,
 } from './messages.ts'
 import { secretKey } from '../_shared/keys.ts'
+import { reportFailure } from '../_shared/report.ts'
 
 /** Un aviso que llega tarde ya no sirve: el servicio de push lo tira si el móvil no lo recoge. */
 const REMINDER_TTL_SECONDS = 60 * 60
@@ -48,7 +49,10 @@ Deno.serve(async (request) => {
   const { data: valid, error: verifyError } = await supabase.rpc('verify_cron_secret', {
     p_secret: secret,
   })
-  if (verifyError) return json({ error: 'verify' }, 500)
+  if (verifyError) {
+    await reportFailure('send-reminders', 'verify', verifyError)
+    return json({ error: 'verify' }, 500)
+  }
   if (valid !== true) return json({ error: 'secret' }, 401)
 
   const now = new Date()
@@ -58,6 +62,7 @@ Deno.serve(async (request) => {
   ])
   if (reminders.error || summaries.error) {
     console.error('claim', reminders.error?.message, summaries.error?.message)
+    await reportFailure('send-reminders', 'claim', reminders.error ?? summaries.error)
     return json({ error: 'claim' }, 500)
   }
 
@@ -93,6 +98,7 @@ Deno.serve(async (request) => {
     return json({ sent, skipped, removed })
   } catch (error) {
     console.error(String(error))
+    await reportFailure('send-reminders', 'deliver', error)
     return json({ error: 'subscriptions' }, 500)
   }
 })

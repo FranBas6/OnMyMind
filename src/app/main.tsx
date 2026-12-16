@@ -9,11 +9,14 @@ import { z } from 'zod'
 import { getSession } from '@/features/auth'
 import { watchConnectivity } from '@/lib/device/connectivity'
 import { configureDateLocale } from '@/lib/dates/date'
+import { watchErrors } from '@/lib/errors/report'
 
 import { restoreQueryCache } from './persister'
 import { createQueryClient } from './query-client'
 import { createAppRouter } from './router'
 
+// Lo primero, para enterarse también de lo que falle al arrancar (plan 08, paso 7).
+watchErrors()
 configureDateLocale()
 
 // Sin `new Function`: la Content Security Policy no deja evaluar código (5.6), y zod lo probaría.

@@ -11,6 +11,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.116.0'
 
 import { buildCalendar, parseFeed, tokenFromPath } from './ical.ts'
 import { secretKey } from '../_shared/keys.ts'
+import { reportFailure } from '../_shared/report.ts'
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
@@ -33,6 +34,7 @@ Deno.serve(async (request) => {
   const { data, error } = await supabase.rpc('calendar_feed', { p_token: token })
   if (error) {
     console.error('calendar_feed', error.message)
+    await reportFailure('calendar-feed', 'feed', error)
     return new Response('Error', { status: 500 })
   }
   const feed = parseFeed(data)
