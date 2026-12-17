@@ -3,6 +3,7 @@ import { Repeat } from 'lucide-react'
 import {
   eventTime,
   FileMeta,
+  hasAttached,
   hasThumb,
   isEarlierToday,
   ItemRowDotsMenu,
@@ -85,7 +86,7 @@ export function AgendaRow({ item, tense = 'today' }: { item: TodayItem; tense?: 
               <span className="truncate">{repeat}</span>
             </>
           )}
-          {item.files.length > 0 && (
+          {hasAttached(item) && (
             <>
               <span aria-hidden>·</span>
               <FileMeta item={item} />

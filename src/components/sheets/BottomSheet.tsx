@@ -19,6 +19,12 @@ interface BottomSheetProps {
   children: ReactNode
 }
 
+/** Tocar un aviso («Audio quitado · Deshacer») no es tocar fuera: la hoja sigue abierta. */
+function keepOpenOnToast(event: CustomEvent<{ originalEvent: PointerEvent }>) {
+  const { target } = event.detail.originalEvent
+  if (target instanceof Element && target.closest('[data-sonner-toaster]')) event.preventDefault()
+}
+
 /**
  * Hoja inferior de móvil (diseño 04 Listas): velo, radio de 28 px arriba, asa de 40 × 5, sombra
  * suave y 40 px de aire abajo (más la zona segura). Se cierra deslizando hacia abajo, tocando
@@ -47,6 +53,7 @@ export function BottomSheet({
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-scrim" />
         <Drawer.Content
+          onPointerDownOutside={keepOpenOnToast}
           style={
             keyboard > 0
               ? {

@@ -37,10 +37,13 @@ export function RecordPanel({
   recorder,
   dialog,
   onWrite,
+  writeLabels = ['Mejor escribo', 'Escribirlo'],
   children,
 }: {
   recorder: Recorder
   dialog: boolean
+  /** Cómo se dice «no grabar», pidiendo permiso y con un error. Desde una ficha no se escribe. */
+  writeLabels?: readonly [string, string]
   /** «Mejor escribo» y «Escribirlo». */
   onWrite: () => void
   children: ReactNode
@@ -50,7 +53,14 @@ export function RecordPanel({
   const { status, elapsedMs, levels, problem } = recorder
 
   if (problem) {
-    return <Problem problem={problem} onRetry={() => void recorder.start()} onWrite={onWrite} />
+    return (
+      <Problem
+        problem={problem}
+        onRetry={() => void recorder.start()}
+        onWrite={onWrite}
+        writeLabel={writeLabels[1]}
+      />
+    )
   }
   if (status === 'asking' || status === 'idle') {
     return (
@@ -66,7 +76,7 @@ export function RecordPanel({
           Solo se usa mientras grabas. Lo que digas se queda en tu nota.
         </p>
         <button type="button" onClick={onWrite} className={cn(grayButton, 'mt-2 h-12')}>
-          Mejor escribo
+          {writeLabels[0]}
         </button>
       </div>
     )
@@ -254,8 +264,10 @@ function Problem({
   problem,
   onRetry,
   onWrite,
+  writeLabel,
 }: {
   problem: RecorderProblem
+  writeLabel: string
   onRetry: () => void
   onWrite: () => void
 }) {
@@ -284,7 +296,7 @@ function Problem({
           onClick={onWrite}
           className={cn(mainButton, 'h-[52px] flex-1 text-[15px]')}
         >
-          Escribirlo
+          {writeLabel}
         </button>
       </div>
     </div>

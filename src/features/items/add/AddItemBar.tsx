@@ -64,7 +64,7 @@ interface AddItemBarProps {
     /** «Sublista» al final del selector y el prefijo «/ » (no dentro de una sublista). */
     sublists?: boolean
   }
-  /** Grabar en esta lista (plan 09): en el móvil, con el campo vacío, un micrófono en vez de ↑. */
+  /** Grabar en esta lista (plan 09): con el campo vacío, un micrófono en vez de ↑. */
   onRecord?: () => void
   /** Para empezar con un tipo desde fuera: «Nueva sublista» del menú de la lista (diseño 12, S7). */
   handle?: Ref<AddItemBarHandle>
@@ -189,7 +189,7 @@ export function AddItemBar({
       : `Añadir ${String(lines.count)}`
     : null
 
-  const talk = onRecord !== undefined && !inline && !lines.pasted && title === '' && canRecord()
+  const talk = onRecord !== undefined && !lines.pasted && title === '' && canRecord()
 
   const KindIcon = kind ? KIND_ICONS[kind] : null
   const kindIcon = KindIcon && kind && (

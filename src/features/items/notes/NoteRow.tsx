@@ -36,7 +36,7 @@ export function NoteRow({ item }: { item: Item }) {
   const { person, arrived } = useLiveRow(item)
   const link = item.url ? <LinkMeta url={item.url} item={item} /> : null
   // Sus documentos (diseño 29, L2), con el enlace.
-  const clip = item.files.length > 0 ? <FileMeta item={item} /> : null
+  const clip = item.files.length > 0 ? <FileMeta item={item} audios={false} /> : null
   // Protegida (C7): solo la primera línea. De la clave anterior, lo dice (C5d).
   const lost = useIsLostNote(item.sealed)
   const [audio] = useItemAudios(item)

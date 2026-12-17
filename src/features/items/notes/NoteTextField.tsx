@@ -7,6 +7,7 @@ import {
   type ClipboardEvent,
   type FocusEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react'
 
 import { useFlushOnHide } from '@/hooks/useFlushOnHide'
@@ -50,6 +51,8 @@ interface NoteEditorProps {
   autoFocus?: boolean
   titleClassName: string
   bodyClassName: string
+  /** Entre la primera línea y el resto: los audios de la nota (diseño 32, F1). */
+  between?: ReactNode
 }
 
 /**
@@ -72,6 +75,7 @@ export function NoteEditor({
   autoFocus = false,
   titleClassName,
   bodyClassName,
+  between,
 }: NoteEditorProps) {
   const titleField = useRef<HTMLTextAreaElement | null>(null)
   const bodyField = useRef<HTMLTextAreaElement | null>(null)
@@ -190,6 +194,7 @@ export function NoteEditor({
           titleClassName,
         )}
       />
+      {between}
       <textarea
         ref={(element) => {
           bodyField.current = element
@@ -226,6 +231,7 @@ interface NoteTextFieldProps {
   autoFocus?: boolean
   /** Al salir del texto, tras guardarlo. */
   onBlur?: () => void
+  between?: ReactNode
 }
 
 /**
@@ -241,6 +247,7 @@ export function NoteTextField({
   onEmptyClose,
   autoFocus = false,
   onBlur,
+  between,
 }: NoteTextFieldProps) {
   const [draft, setDraft] = useState<NoteDraft | null>(null)
   const value: NoteDraft = draft ?? { title: item.title, body: noteBody(item) }
@@ -305,6 +312,7 @@ export function NoteTextField({
       value={value}
       onChange={change}
       onBlur={commit}
+      between={between}
       autoFocus={autoFocus}
       placeholder="Escribe…"
       // Vacía del todo ya dice «Escribe…» arriba: «Escribe aquí…» sale cuando hay primera línea.

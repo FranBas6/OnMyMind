@@ -69,6 +69,7 @@ export {
 } from './notes/noteText'
 export type { Item, ItemKind, ItemStatus, Priority } from './types'
 export { FileMeta, LinkMeta, RowPrice, RowThumb } from './rows/RowMedia'
+export { hasAttached } from './rows/attached'
 export { hasThumb } from './media/photos'
 export { cleanupPhotosDaily } from './media/photoCleanup'
 export { hasPrices } from './shopping/prices'

@@ -17,22 +17,37 @@ const PLAIN_PEAKS = [30, 55, 40, 80, 35, 60, 25, 70, 45, 90, 30, 50]
  * Las ondas de la fila (diseño 32, L1 y L2): 76 px, en gris, y en índigo lo que ya ha sonado. No
  * dicen nada que no diga la duración, así que no existen para los lectores de pantalla.
  */
-export function Waveform({ peaks, progress }: { peaks: readonly number[]; progress: number }) {
+export function Waveform({
+  peaks,
+  progress,
+  count = 20,
+  className,
+}: {
+  peaks: readonly number[]
+  progress: number
+  /** Cuántas: 20 en la fila, más en la ficha. */
+  count?: number
+  className?: string
+}) {
   const shown = peaks.length > 0 ? peaks : PLAIN_PEAKS
-  const bars = Array.from({ length: 20 }, (_, index) => {
-    const start = Math.floor((index * shown.length) / 20)
-    const end = Math.max(start + 1, Math.floor(((index + 1) * shown.length) / 20))
+  const bars = Array.from({ length: count }, (_, index) => {
+    const start = Math.floor((index * shown.length) / count)
+    const end = Math.max(start + 1, Math.floor(((index + 1) * shown.length) / count))
     return Math.max(...shown.slice(start, end))
   })
   return (
-    <span aria-hidden className="flex h-4 w-[76px] shrink-0 items-center gap-0.5">
+    <span
+      aria-hidden
+      className={cn('flex h-4 w-[76px] shrink-0 items-center justify-between', className)}
+    >
       {bars.map((peak, index) => (
         <span
           key={index}
           style={{ height: `${String(Math.max(12, peak))}%` }}
           className={cn(
-            'w-[1.8px] shrink-0 rounded-full',
-            index / 20 < progress ? 'bg-primary' : 'bg-control',
+            count > 20 ? 'w-[2.5px]' : 'w-[1.8px]',
+            'shrink-0 rounded-full',
+            index / count < progress ? 'bg-primary' : 'bg-control',
           )}
         />
       ))}
@@ -111,7 +126,7 @@ export function RowAudioLine({ shown, rest }: { shown: ShownAudio; rest?: ReactN
   )
 }
 
-function UploadState({ shown: { pending } }: { shown: ShownAudio }) {
+export function UploadState({ shown: { pending } }: { shown: ShownAudio }) {
   const queryClient = useQueryClient()
   const online = useOnline()
   if (!pending) return null

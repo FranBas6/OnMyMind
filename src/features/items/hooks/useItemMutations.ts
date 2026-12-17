@@ -32,6 +32,7 @@ import {
   undoRepeat,
   type NewItem,
 } from '../api'
+import { deleteAudio, insertAudios } from '../audio/audios'
 import { repeatOnDone } from '../dates/recurrence'
 import { buildMovePatch } from '../move/move'
 import { schedulePhotoCleanup } from '../media/photoCleanup'
@@ -44,6 +45,7 @@ import type {
   Completion,
   Payment,
   Item,
+  ItemAudio,
   ItemFile,
   ItemImage,
   ItemLink,
@@ -1024,6 +1026,48 @@ export function useFileMutation() {
   return useDurableMutation(fileMutation)
 }
 
+/** Quitar un audio ya subido, o volver a ponerlo (plan 09). Los nuevos van por `audio/outbox.ts`. */
+export type AudioChange =
+  { type: 'add'; item: Item; audio: ItemAudio } | { type: 'remove'; item: Item; audioId: string }
+
+const audioMutation = durableMutation(itemMutationKey('audio'), (queryClient) => ({
+  ...OFFLINE_TOLERANT,
+  mutationFn: (change: AudioChange) =>
+    change.type === 'add'
+      ? insertAudios([{ ...change.audio, itemId: change.item.id }])
+      : deleteAudio(change.audioId),
+  onMutate: (change) => {
+    const audiosAfter = (audios: readonly ItemAudio[]) => {
+      const id = change.type === 'add' ? change.audio.id : change.audioId
+      const rest = audios.filter((audio) => audio.id !== id)
+      return change.type === 'add'
+        ? [...rest, change.audio].sort((a, b) => a.position - b.position)
+        : rest
+    }
+    const update = (items: Item[]) =>
+      items.map((entry) =>
+        entry.id === change.item.id ? { ...entry, audios: audiosAfter(entry.audios ?? []) } : entry,
+      )
+    return applyOptimistic(queryClient, {
+      items: { [change.item.listId]: update },
+      mixed: update,
+    })
+  },
+  onError: (error, _change, snapshot) => {
+    rollback(queryClient, snapshot, `No se ha podido quitar el audio. ${errorMessage(error)}`)
+  },
+  onSuccess: (_data, change) => {
+    if (change.type === 'remove') schedulePhotoCleanup()
+  },
+  onSettled: () => {
+    settle(queryClient)
+  },
+}))
+
+export function useAudioMutation() {
+  return useDurableMutation(audioMutation)
+}
+
 /** Las mutaciones de ítems que se registran en el QueryClient (`setMutationDefaults`, 2.10). */
 export const itemMutations = [
   createItemMutation,
@@ -1037,4 +1081,5 @@ export const itemMutations = [
   storeMutation,
   imageMutation,
   fileMutation,
+  audioMutation,
 ]

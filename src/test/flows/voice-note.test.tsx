@@ -20,6 +20,8 @@ vi.mock('@/features/items/audio/audios', async (importOriginal) => ({
   itemExists: () => Promise.resolve(true),
   uploadAudio: vi.fn(() => Promise.resolve()),
   insertAudios: vi.fn(() => Promise.resolve()),
+  deleteAudio: vi.fn(() => Promise.resolve()),
+  signedAudioUrl: (path: string) => Promise.resolve(`https://firmado/${path}`),
 }))
 const audiosApi = await import('@/features/items/audio/audios')
 
@@ -293,5 +295,54 @@ describe('notas de voz (plan 09, diseño 32)', () => {
         kind: 'note',
       })
     })
+  })
+
+  it('en la ficha: se escucha, se graba otro y se quita con «Deshacer» (F1, F5, F7, F8)', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    const user = userEvent.setup()
+    renderHome()
+    const sheet = await startTalking(user)
+    await within(sheet).findByText('Grabando')
+    await talk(42)
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      expect(audiosApi.insertAudios).toHaveBeenCalledOnce()
+    })
+
+    await user.click(await screen.findByRole('button', { name: /^Nota de voz ·/ }))
+    const detail = await screen.findByRole('dialog', { name: /Detalle de/ })
+    const box = await within(detail).findByRole('region', { name: 'Audios' })
+    expect(within(box).getByText('1 de 5')).toBeInTheDocument()
+    await user.click(within(box).getByRole('button', { name: 'Escuchar: Audio' }))
+    expect(play).toHaveBeenCalledOnce()
+    await user.click(within(box).getByRole('button', { name: /^Velocidad 1×/ }))
+    expect(within(box).getByRole('button', { name: /^Velocidad 1,5×/ })).toBeInTheDocument()
+    // Con audio, su botón se va de la fila de añadir.
+    expect(within(detail).queryByRole('button', { name: '+ Audio' })).not.toBeInTheDocument()
+
+    await user.click(within(box).getByRole('button', { name: 'Otro audio' }))
+    const recording = await screen.findByRole('dialog', { name: 'Grabar un audio' })
+    expect(await within(recording).findByText('Grabando')).toBeInTheDocument()
+    await talk(3)
+    expect(within(recording).getByText(/^Se añade a/)).toHaveTextContent('Nota de voz')
+    await user.click(within(recording).getByRole('button', { name: 'Guardar' }))
+    expect(await within(box).findByText('2 de 5')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(audiosApi.insertAudios).toHaveBeenCalledTimes(2)
+    })
+    expect(vi.mocked(audiosApi.insertAudios).mock.calls[1]?.[0]).toEqual([
+      expect.objectContaining({ position: 2000, durationMs: 3000 }),
+    ])
+
+    await user.click(within(box).getByRole('button', { name: 'Audio 2: opciones' }))
+    await user.click(await screen.findByRole('menuitem', { name: /Quitar el audio/ }))
+    expect(await within(box).findByText('1 de 5')).toBeInTheDocument()
+    expect(audiosApi.deleteAudio).toHaveBeenCalledOnce()
+    const removed = (await screen.findByText('Audio quitado')).parentElement
+    if (!removed) throw new Error('Sin aviso')
+    // Con la ficha abierta, el aviso se toca y la ficha sigue ahí.
+    await user.click(within(removed).getByRole('button', { name: 'Deshacer' }))
+    expect(await within(box).findByText('2 de 5')).toBeInTheDocument()
+    window.localStorage.removeItem('omm.audioRate')
   })
 })

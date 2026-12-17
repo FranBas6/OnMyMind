@@ -26,6 +26,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
+          // Con una hoja abierta, Radix apaga los toques de todo lo de fuera, también «Deshacer».
+          pointerEvents: 'auto',
           '--normal-bg': 'var(--popover)',
           '--normal-text': 'var(--popover-foreground)',
           '--normal-border': 'var(--border)',

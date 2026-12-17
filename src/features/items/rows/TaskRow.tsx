@@ -23,6 +23,7 @@ import { ItemRowDotsMenu } from './ItemRowMenu'
 import { itemPrice } from '../shopping/prices'
 import { PriorityChip } from './PriorityChip'
 import { hasThumb } from '../media/photos'
+import { hasAttached } from './attached'
 import { FileMeta, LinkMeta, RowPrice, RowThumb } from './RowMedia'
 import { OptionAside } from '../sublists/OptionAside'
 import { PaymentMeta } from '../payments/PaymentMeta'
@@ -136,7 +137,7 @@ export function TaskRow({ item }: { item: Item }) {
   const link =
     !quiet && !payment && item.url ? <LinkMeta url={item.url} item={item} className={META} /> : null
   // El clip de los documentos (diseño 29, L2): el último de la meta, tras la campana.
-  const files = !quiet && item.files.length > 0 ? <FileMeta item={item} /> : null
+  const files = !quiet && hasAttached(item) ? <FileMeta item={item} /> : null
   const clip = payment ? null : files && <FileMeta item={item} className={META} />
   const author =
     person &&

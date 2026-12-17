@@ -4,12 +4,15 @@ import {
   FileText,
   Link2,
   LoaderCircle,
+  Mic,
+  Plus,
   Trash2,
   WifiOff,
   X,
 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 
+import { canRecord } from '@/features/voice'
 import { dropNeighbors, reorder, POSITION_STEP } from '@/lib/reorder'
 import { showUndoToast } from '@/lib/undoToast'
 import { cn } from '@/lib/utils'
@@ -42,12 +45,14 @@ interface ItemMediaProps {
   onUpdate: (item: Item, patch: ItemPatch) => void
   /** «Enlaces» con varios (4.6), que va entre el enlace y los documentos (diseño 29). */
   linksSlot?: ReactNode
+  /** Grabar un audio (plan 09): sin él, ya los tiene y su caja lleva «Otro audio». */
+  onRecord?: (() => void) | undefined
 }
 
 /**
  * Las fotos, el enlace y los documentos de un ítem, debajo de las notas (diseño 15; diseño 23, D;
- * diseño 29). Sin nada, una fila de tres botones iguales, «+ Foto», «+ Enlace» y «+ Documento»
- * (29, F1). Cuando ya tiene de un tipo, su botón se va de la fila y su sección lleva su propio
+ * diseño 29). Sin nada, una fila de cuatro botones iguales, «Foto», «Enlace», «Documento» y «Audio»,
+ * con el + en el icono (32, F2). Cuando ya tiene de un tipo, su botón se va de la fila y su sección lleva su propio
  * «añadir», en el orden Fotos, Enlaces, Documentos: con fotos propias, su tira, con «5 de 10» y el
  * «+ Foto» al final (`PhotoStrip`); con solo la imagen de la web, su cuadrado de 96 px con «De la
  * web», como en la 2a.6; la fila del enlace o «Enlaces»; y «Documentos» (`FilesSection`). Debajo,
@@ -62,6 +67,7 @@ export function ItemMedia({
   onAddLink,
   onUpdate,
   linksSlot,
+  onRecord,
 }: ItemMediaProps) {
   const [editingLink, setEditingLink] = useState(false)
   const [addingLink, setAddingLink] = useState(false)
@@ -206,6 +212,9 @@ export function ItemMedia({
         onClick={pickFiles}
       />
     ),
+    onRecord && canRecord() && (
+      <MediaButton key="audio" icon={Mic} label="+ Audio" onClick={onRecord} />
+    ),
   ].filter(Boolean)
 
   return (
@@ -332,8 +341,8 @@ export function ItemMedia({
       {missing.length > 0 && (
         <div
           className={cn(
-            'grid gap-2.5',
-            missing.length === 3 ? 'grid-cols-3 gap-2' : missing.length === 2 && 'grid-cols-2',
+            'grid gap-2',
+            ['', '', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'][missing.length],
           )}
         >
           {missing}
@@ -382,7 +391,8 @@ export function ItemMedia({
 }
 
 /**
- * Un botón de la fila de lo que falta (diseño 29, F1): 48 px, gris. Sin red, «Necesita conexión»
+ * Un botón de la fila de lo que falta (diseño 32, F2): 64 px, gris, el icono con su + y la palabra
+ * debajo, para que quepan cuatro. Sin red, «Necesita conexión»
  * debajo (X6); `highlight`, resaltado en índigo, cuando una foto se eligió como documento (X2).
  */
 function MediaButton({
@@ -405,19 +415,27 @@ function MediaButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
+      aria-label={note ? `${label}. ${note}` : label}
       className={cn(
-        'flex h-12 min-w-0 flex-col items-center justify-center rounded-[14px] px-1.5 text-[13.5px] font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        'flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] px-1 py-2 text-[13px] font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
         highlight
           ? 'border-[1.5px] border-primary bg-brand-tint text-primary'
           : 'bg-fill text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground',
       )}
     >
-      <span className={cn('flex items-center gap-1.5 whitespace-nowrap', disabled && 'opacity-70')}>
-        <Icon aria-hidden className="size-4 shrink-0" strokeWidth={2.2} />
-        {label}
+      <span className={cn('relative', disabled && 'opacity-70')}>
+        <Icon aria-hidden className="size-5" strokeWidth={2} />
+        <span className="absolute -top-1 -right-2 grid size-3.5 place-items-center rounded-full bg-muted-foreground text-card">
+          <Plus aria-hidden className="size-2.5" strokeWidth={3.4} />
+        </span>
+      </span>
+      <span className={cn('whitespace-nowrap', disabled && 'opacity-70')}>
+        {label.replace('+ ', '')}
       </span>
       {note && (
-        <span className="text-[11px] leading-tight font-medium text-subtle-foreground">{note}</span>
+        <span className="text-center text-[10.5px] leading-tight font-medium text-subtle-foreground">
+          {note}
+        </span>
       )}
     </button>
   )

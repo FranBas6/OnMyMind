@@ -19,11 +19,19 @@ vi.mock('./audios', async (importOriginal) => ({
   itemExists: vi.fn(),
   uploadAudio: vi.fn(),
   insertAudios: vi.fn(),
+  deleteAudio: vi.fn(),
 }))
 
 const api = await import('./audios')
-const { addToOutbox, dropFromOutbox, outboxSnapshot, retryOutbox, sendOutbox, startOutbox } =
-  await import('./outbox')
+const {
+  addToOutbox,
+  dropFromOutbox,
+  outboxSnapshot,
+  retryOutbox,
+  sendOutbox,
+  startOutbox,
+  takeFromOutbox,
+} = await import('./outbox')
 
 const audio = (id: string): ItemAudio => ({
   id,
@@ -155,6 +163,24 @@ describe('la bandeja de salida de los audios (plan 09)', () => {
     })
     await sendOutbox(client)
     expect(outboxSnapshot()).toEqual([])
+  })
+
+  it('deshecho mientras se subía, no se queda arriba', async () => {
+    let finish: () => void = () => undefined
+    vi.mocked(api.uploadAudio).mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve
+      }),
+    )
+    await addToOutbox(client, 'nota', audio('a1'), data)
+    await vi.waitFor(() => {
+      expect(api.uploadAudio).toHaveBeenCalled()
+    })
+    await takeFromOutbox('a1')
+    finish()
+    await vi.waitFor(() => {
+      expect(api.deleteAudio).toHaveBeenCalledWith('a1')
+    })
   })
 
   it('deshacer la nota se lleva su audio; una nota que no existe no lo sube', async () => {

@@ -6,6 +6,8 @@ import type { ItemAudio } from '../types'
 
 /** Bucket privado de los audios (plan 09, migración `item_audios`): hasta 5 por cosa, de 5 minutos. */
 export const AUDIO_BUCKET = 'item-audios'
+/** Cuántos puede tener una cosa (lo impide `item_audios_limit`). */
+export const MAX_AUDIOS = 5
 /** Lo que dura el enlace para escucharlo, y lo que la caché lo da por bueno (un día menos). */
 const AUDIO_URL_SECONDS = 7 * 24 * 60 * 60
 export const AUDIO_URL_STALE_MS = (AUDIO_URL_SECONDS - 24 * 60 * 60) * 1000
@@ -24,6 +26,16 @@ const EXTENSIONS: Record<string, string> = {
   'audio/mp4': 'm4a',
   'audio/webm': 'webm',
   'audio/ogg': 'ogg',
+}
+
+/** Cómo se llama al guardarlo fuera de la app: «Nota de voz - 17 dic, 10-40.m4a». */
+export function audioFileName(title: string, mime: string): string {
+  const clean = title
+    .replace(/ · /g, ' - ')
+    .replace(/[\\/:*?"<>|\n]+/g, '-')
+    .trim()
+    .slice(0, 80)
+  return `${clean || 'Audio'}.${EXTENSIONS[mime] ?? 'webm'}`
 }
 
 /** `{user}/{item}/{audio}.{ext}`: la carpeta del usuario es la que exige el bucket. */
@@ -76,6 +88,12 @@ export async function insertAudios(
     })),
     { onConflict: 'id', ignoreDuplicates: true },
   )
+  if (error) throw error
+}
+
+/** Quita un audio. Su archivo lo borra después la limpieza de huérfanos. */
+export async function deleteAudio(audioId: string): Promise<void> {
+  const { error } = await supabase.from('item_audios').delete().eq('id', audioId)
   if (error) throw error
 }
 

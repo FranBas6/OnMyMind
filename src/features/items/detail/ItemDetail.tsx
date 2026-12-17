@@ -49,6 +49,9 @@ import { DueDateField } from '../dates/DueDateField'
 import { EventWhenField } from '../events/EventWhenField'
 import { RepeatField } from '../dates/RepeatField'
 import { ItemControl } from '../rows/ItemControl'
+import { AudiosSection } from '../audio/AudiosSection'
+import { useItemAudios } from '../audio/useItemAudios'
+import { useRecordInto } from '../audio/useRecordInto'
 import { ItemMedia } from '../media/ItemMedia'
 import { ItemTitleField, NotesField } from './ItemTextFields'
 import { KindField } from '../kind/KindField'
@@ -214,6 +217,13 @@ export function ItemDetail({
     })
   }
 
+  // Sus audios (plan 09, diseño 32): el reproductor, y grabar otro sin salir de la ficha.
+  const audios = useItemAudios(item)
+  const recording = useRecordInto(item, isDesktop)
+  const audiosSection = audios.length > 0 && (
+    <AudiosSection item={item} audios={audios} isDesktop={isDesktop} onRecord={recording.start} />
+  )
+
   const origin = (
     <span className="flex min-w-0 items-center gap-2 text-[13px] text-subtle-foreground">
       <span aria-hidden className={cn('size-2 shrink-0 rounded-full', LIST_COLOR_BG[list.color])} />
@@ -271,6 +281,7 @@ export function ItemDetail({
       onAddLink={addLink}
       onUpdate={onUpdate}
       linksSlot={links}
+      onRecord={audios.length === 0 ? recording.start : undefined}
     />
   )
   const kindField = isChoosable(item) && (
@@ -313,7 +324,12 @@ export function ItemDetail({
   // de dónde es y, en el móvil, su ··· y «Listo»; debajo, fotos, enlaces, «Tipo» y mover o borrar.
   if (item.kind === 'note') {
     // Vacía y sin fotos ni enlaces, al cerrarla se borra sola (B2e); con algo, se queda como estaba.
-    const hasMedia = hasThumb(item) || item.url !== null || hasLinks(item) || item.files.length > 0
+    const hasMedia =
+      hasThumb(item) ||
+      item.url !== null ||
+      hasLinks(item) ||
+      item.files.length > 0 ||
+      audios.length > 0
     // Protegida y sin abrir, «Cerrar» en vez de «Listo» (diseño 26, C8): no hay nada que guardar.
     const locked = item.sealed !== null && opened.state !== 'open' && opened.state !== 'opening'
     return (
@@ -370,18 +386,21 @@ export function ItemDetail({
               onEmptyClose={() => {
                 if (!hasMedia) onDiscardEmpty(item)
               }}
+              between={audiosSection && <div className="my-3">{audiosSection}</div>}
             />
             {media}
             {kindField}
           </>
         )}
         {footer}
+        {recording.sheet}
       </div>
     )
   }
 
   return (
     <div className="flex min-h-full flex-col gap-4">
+      {recording.sheet}
       {isDesktop && desktopHeader}
 
       <div className="flex items-start gap-3.5 md:gap-3">
@@ -418,6 +437,8 @@ export function ItemDetail({
           reminderNote={reminder.note}
         />
       )}
+
+      {audiosSection}
 
       <NotesField
         key={`notes-${item.id}`}

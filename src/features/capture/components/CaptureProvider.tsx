@@ -24,7 +24,7 @@ import {
 } from '@/features/items'
 import { useLists, type List } from '@/features/lists'
 import { useProfile } from '@/features/profile'
-import { CONFIRM_DISCARD_MS, formatDuration } from '@/features/voice'
+import { CONFIRM_DISCARD_MS, formatDuration, whenVisible } from '@/features/voice'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useReturnFocus } from '@/hooks/useReturnFocus'
 import { showUndoToast } from '@/lib/undoToast'
@@ -48,20 +48,6 @@ interface CaptureState {
 }
 
 const LIST_PATH = /^\/lists\/([^/]+)(?:\/([^/]+))?/
-
-/** Ahora, o cuando se vuelva a la app. */
-function whenVisible(run: () => void) {
-  if (document.visibilityState === 'visible') {
-    run()
-    return
-  }
-  const onChange = () => {
-    if (document.visibilityState !== 'visible') return
-    document.removeEventListener('visibilitychange', onChange)
-    run()
-  }
-  document.addEventListener('visibilitychange', onChange)
-}
 
 /**
  * Captura rápida para toda la zona privada (02 §Captura rápida, pantalla 3 y diseño 07). La abren

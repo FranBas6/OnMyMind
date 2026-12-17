@@ -9,6 +9,7 @@ import {
   AudioSpaceError,
   audioPath,
   currentUserId,
+  deleteAudio,
   insertAudios,
   itemExists,
   uploadAudio,
@@ -43,6 +44,7 @@ const store = () => (database ??= createStore('onmymind-audios', 'outbox'))
 let pending: readonly PendingAudio[] = []
 const listeners = new Set<() => void>()
 const urls = new Map<string, string>()
+const blobs = new Map<string, Blob>()
 
 function publish(next: readonly PendingAudio[]) {
   pending = next
@@ -65,12 +67,15 @@ export const outboxSnapshot = () => pending
 export function localAudioUrl(entry: PendingAudio): string {
   const known = urls.get(entry.audio.id)
   if (known) return known
-  const url = URL.createObjectURL(new Blob([entry.data], { type: entry.audio.mime }))
+  const blob = new Blob([entry.data], { type: entry.audio.mime })
+  const url = URL.createObjectURL(blob)
+  blobs.set(entry.audio.id, blob)
   urls.set(entry.audio.id, url)
   return url
 }
 
 export const knownAudioUrl = (id: string) => urls.get(id)
+export const knownAudioBlob = (id: string) => blobs.get(id)
 
 const setStatus = (id: string, status: PendingAudio['status']) => {
   publish(pending.map((entry) => (entry.audio.id === id ? { ...entry, status } : entry)))
@@ -123,6 +128,17 @@ export async function dropFromOutbox(itemId: string): Promise<void> {
   await Promise.all(mine.map((entry) => forget(entry.audio.id)))
 }
 
+/**
+ * Quita uno que aún no se ha subido. Devuelve lo que había, para deshacerlo, o `null` si ya no
+ * estaba aquí.
+ */
+export async function takeFromOutbox(id: string): Promise<PendingAudio | null> {
+  const entry = pending.find((other) => other.audio.id === id)
+  if (!entry) return null
+  await forget(id)
+  return entry
+}
+
 /** «Reintentar», y al volver a abrir la app. */
 export function retryOutbox(queryClient: QueryClient, id: string): void {
   setStatus(id, 'waiting')
@@ -167,8 +183,11 @@ async function send(queryClient: QueryClient, entry: PendingAudio) {
     const audio = { ...entry.audio, path: audioPath(entry.userId, entry.itemId, entry.audio) }
     await uploadAudio(audio.path, entry.data, audio.mime)
     await insertAudios([{ ...audio, itemId: entry.itemId }])
-    // Deshecho mientras subía: el archivo lo recoge la limpieza de huérfanos.
-    if (!pending.some((other) => other.audio.id === id)) return
+    // Deshecho mientras subía: se quita, y el archivo lo recoge la limpieza de huérfanos.
+    if (!pending.some((other) => other.audio.id === id)) {
+      await deleteAudio(id)
+      return
+    }
     addToCache(queryClient, entry.itemId, audio)
     await forget(id)
     void queryClient.invalidateQueries({ queryKey: ['items'] })

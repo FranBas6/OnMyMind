@@ -16,6 +16,7 @@ import { hasThumb } from '../media/photos'
 import type { Item } from '../types'
 import { rowHighlight, useItemActions } from '../workspace/itemActionsContext'
 import { ItemRowDotsMenu } from '../rows/ItemRowMenu'
+import { hasAttached } from '../rows/attached'
 import { FileMeta, RowThumb } from '../rows/RowMedia'
 import { RowNotes, RowTitle } from '../rows/RowTitle'
 import { SwipeableRow } from '../rows/SwipeableRow'
@@ -113,7 +114,7 @@ export function EventRow({ item, byMonth = false }: { item: Item; byMonth?: bool
       <ReminderBell key="reminder" item={item} className={cn(META, 'text-muted-foreground')} />,
     )
   }
-  if (item.files.length > 0) {
+  if (hasAttached(item)) {
     meta.push(<FileMeta key="files" item={item} className={cn(META, 'text-muted-foreground')} />)
   }
   if (cancelled) {

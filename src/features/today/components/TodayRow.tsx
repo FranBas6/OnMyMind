@@ -3,6 +3,7 @@ import { Repeat } from 'lucide-react'
 import {
   checkboxState,
   FileMeta,
+  hasAttached,
   hasThumb,
   isPayment,
   ItemRowDotsMenu,
@@ -110,7 +111,7 @@ export function TodayRow({
               )}
             </>
           )}
-          {item.files.length > 0 && (
+          {hasAttached(item) && (
             <span className="flex items-center gap-2">
               {(detail || payment) && <span aria-hidden>·</span>}
               <FileMeta item={item} />

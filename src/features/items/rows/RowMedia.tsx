@@ -1,6 +1,7 @@
-import { Link2, Paperclip, Store } from 'lucide-react'
+import { Link2, Mic, Paperclip, Store } from 'lucide-react'
 import { useState } from 'react'
 
+import { formatDuration } from '@/features/voice'
 import { cn } from '@/lib/utils'
 
 import { usePhotoSrc } from '../media/usePhoto'
@@ -82,11 +83,38 @@ export function LinkMeta({
 
 /**
  * El clip con cuántos documentos lleva, detrás de lo demás de la meta (6.2, diseño 29, L1–L3):
- * «📎 1». Sin documentos, nada.
+ * «📎 1»; y el micrófono con lo que duran sus audios, «🎙 0:42» o «🎙 2 · 1:10» (diseño 32, L5).
+ * Sin nada de eso, nada. La fila de una nota ya enseña su audio: `audios={false}`.
  */
-export function FileMeta({ item, className }: { item: Pick<Item, 'files'>; className?: string }) {
-  const count = item.files.length
-  if (count === 0) return null
+export function FileMeta({
+  item,
+  audios = true,
+  className,
+}: {
+  item: Pick<Item, 'files' | 'audios'>
+  audios?: boolean
+  className?: string
+}) {
+  const recorded = audios ? (item.audios ?? []) : []
+  if (item.files.length === 0 && recorded.length === 0) return null
+  if (recorded.length === 0) return <FileCount count={item.files.length} className={className} />
+  const total = formatDuration(recorded.reduce((sum, audio) => sum + audio.durationMs, 0))
+  return (
+    <span className={cn('inline-flex shrink-0 items-center gap-1.5', className)}>
+      {item.files.length > 0 && <FileCount count={item.files.length} />}
+      <span className="inline-flex items-center gap-1">
+        <Mic aria-hidden className="size-3 shrink-0" strokeWidth={2.4} />
+        <span className="sr-only">
+          {recorded.length === 1 ? 'Un audio de ' : `${String(recorded.length)} audios, `}
+        </span>
+        {recorded.length > 1 && <span aria-hidden>{recorded.length} ·</span>}
+        <span>{total}</span>
+      </span>
+    </span>
+  )
+}
+
+function FileCount({ count, className }: { count: number; className?: string | undefined }) {
   return (
     <span className={cn('inline-flex shrink-0 items-center gap-1', className)}>
       <Paperclip aria-hidden className="size-3 shrink-0" strokeWidth={2.4} />
