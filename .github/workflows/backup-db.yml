@@ -5,8 +5,9 @@
 #   2. los CIFRA con una contraseña (el repositorio es PÚBLICO: sin cifrar, cualquiera con cuenta de
 #      GitHub podría descargar los datos de los usuarios);
 #   3. los guarda como artefacto de esta ejecución durante 30 días.
-# Un segundo trabajo copia igual los archivos de Storage (plan 08, paso 2): las fotos y los
-# documentos de los usuarios (buckets `item-images` e `item-files`), que el volcado no incluye.
+# Un segundo trabajo copia igual los archivos de Storage (plan 08, paso 2): las fotos, los
+# documentos y los audios de los usuarios (buckets `item-images`, `item-files` e `item-audios`), que
+# el volcado no incluye.
 #
 # Secretos del repositorio (Settings → Secrets and variables → Actions), los pone Fran:
 #   SUPABASE_DB_URL     cadena de conexión «Session pooler» de producción (Supabase → Connect), con la
@@ -106,7 +107,7 @@ jobs:
           # Qué hay que copiar: la lista sale de la base. La dirección del proyecto, de la cadena de
           # conexión del pooler («postgres.<ref>:…»).
           psql "$SUPABASE_DB_URL" --no-psqlrc --tuples-only --no-align --field-separator=$'\t' \
-            --command "select bucket_id, name from storage.objects where bucket_id in ('item-images', 'item-files') order by 1, 2" \
+            --command "select bucket_id, name from storage.objects where bucket_id in ('item-images', 'item-files', 'item-audios') order by 1, 2" \
             > objects.tsv
           export SUPABASE_URL="https://$(sed -E 's#^.*//postgres\.([a-z0-9]+):.*$#\1#' <<< "$SUPABASE_DB_URL").supabase.co"
           python3 - <<'PY'

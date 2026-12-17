@@ -15,8 +15,9 @@ import type { List } from '@/features/lists/types'
  */
 
 /** La versión de la forma del JSON: si cambia, un importador sabrá qué tiene delante. */
-/** 2 (4.5): con `item_images`, todas las fotos de cada cosa. 3 (6.2): con `item_files`. */
-export const EXPORT_FORMAT = 3
+/** 2 (4.5): con `item_images`, todas las fotos de cada cosa. 3 (6.2): con `item_files`. 4
+ * (plan 09): con `item_audios`. */
+export const EXPORT_FORMAT = 4
 
 export interface ExportTables {
   profile: Record<string, unknown> | null
@@ -27,6 +28,8 @@ export interface ExportTables {
   itemImages: Record<string, unknown>[]
   /** Los documentos de cada cosa, en orden (6.2). */
   itemFiles: Record<string, unknown>[]
+  /** Los audios de cada cosa, en orden (plan 09). */
+  itemAudios: Record<string, unknown>[]
   itemPrices: Record<string, unknown>[]
   reminders: Record<string, unknown>[]
   itemCompletions: Record<string, unknown>[]
@@ -36,7 +39,8 @@ export interface ExportTables {
  * El documento del JSON. Las fotos van como enlaces (diseño 18, P7): cada ítem con foto lleva
  * `photo_url`, una URL firmada que dura una semana, además de su `image_path`; y todas sus fotos van
  * en `item_images`, cada una con su `photo_url` (4.5). Los documentos, igual: en `item_files`, cada
- * uno con su nombre, su tipo, su tamaño y su `file_url` (6.2). Van también las
+ * uno con su nombre, su tipo, su tamaño y su `file_url` (6.2); y los audios, en
+ * `item_audios`, con su duración y su `audio_url` (plan 09). Van también las
  * listas compartidas contigo (3.3, decisión de Fran: todo lo que ves), cada una con
  * `created_by_me` para distinguirlas de las tuyas.
  */
@@ -45,6 +49,7 @@ export function exportDocument(
   photoUrls: ReadonlyMap<string, string>,
   now: Date = new Date(),
   fileUrls: ReadonlyMap<string, string> = new Map(),
+  audioUrls: ReadonlyMap<string, string> = new Map(),
 ) {
   return {
     app: 'OnMyMind',
@@ -69,6 +74,10 @@ export function exportDocument(
     item_files: tables.itemFiles.map((file) => {
       const url = typeof file.path === 'string' ? fileUrls.get(file.path) : undefined
       return url ? { ...file, file_url: url } : file
+    }),
+    item_audios: tables.itemAudios.map((audio) => {
+      const url = typeof audio.path === 'string' ? audioUrls.get(audio.path) : undefined
+      return url ? { ...audio, audio_url: url } : audio
     }),
     item_prices: tables.itemPrices,
     reminders: tables.reminders,

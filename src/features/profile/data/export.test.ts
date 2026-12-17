@@ -92,6 +92,9 @@ describe('el JSON', () => {
             size_bytes: 1258291,
           },
         ],
+        itemAudios: [
+          { id: 'v1', item_id: 'a', path: 'u1/a/v1.m4a', mime: 'audio/mp4', duration_ms: 42000 },
+        ],
         itemPrices: [{ id: 'p', price_cents: 1250 }],
         reminders: [{ id: 'r', offset_minutes: 60 }],
         itemCompletions: [{ id: 'c', item_id: 'a' }],
@@ -102,10 +105,11 @@ describe('el JSON', () => {
       ]),
       NOW,
       new Map([['u1/a/x/Plan.pdf', 'https://firmado/plan']]),
+      new Map([['u1/a/v1.m4a', 'https://firmado/audio']]),
     )
     expect(document).toMatchObject({
       app: 'OnMyMind',
-      format: 3,
+      format: 4,
       exported_at: NOW.toISOString(),
       profile: { settings: { theme: 'dark' } },
       // Las compartidas contigo van también, marcadas (3.3).
@@ -139,6 +143,10 @@ describe('el JSON', () => {
         size_bytes: 1258291,
         file_url: 'https://firmado/plan',
       }),
+    ])
+    // Y los audios, con su duración y su enlace (plan 09).
+    expect(document.item_audios).toEqual([
+      expect.objectContaining({ duration_ms: 42000, audio_url: 'https://firmado/audio' }),
     ])
   })
 })

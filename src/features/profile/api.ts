@@ -1,3 +1,4 @@
+import { AUDIO_BUCKET } from '@/features/items/media/audios'
 import { FILE_BUCKET } from '@/features/items/media/files'
 import { removeAllPhotos } from '@/features/items/media/photoCleanup'
 import { PHOTO_BUCKET, SIGNED_URL_SECONDS } from '@/features/items/media/photos'
@@ -99,9 +100,9 @@ async function allRows(
 /**
  * Todo lo tuyo, para el JSON de «Exportar mis datos» (diseño 18, P7): el perfil con sus ajustes,
  * las listas (también las archivadas), los ítems (con las sublistas y lo de dentro), sus fotos y
- * sus documentos, las tiendas,
+ * sus documentos, sus audios, las tiendas,
  * el histórico de precios y los avisos. RLS ya deja solo lo tuyo. Las suscripciones a avisos no:
- * son de cada navegador. Las fotos y los documentos, como URLs firmadas de una semana. Tus listas ocultas (5.8),
+ * son de cada navegador. Los archivos, como URLs firmadas de una semana. Tus listas ocultas (5.8),
  * solo con `withHidden` (desbloqueado): si no, ni se descargan.
  */
 export async function fetchExport(
@@ -116,6 +117,7 @@ export async function fetchExport(
     allLinks,
     allImages,
     allFiles,
+    allAudios,
     allPrices,
     allReminders,
     allCompletions,
@@ -136,6 +138,8 @@ export async function fetchExport(
     allRows((from, to) => supabase.from('item_images').select('*').order('id').range(from, to)),
     // Y sus documentos (6.2).
     allRows((from, to) => supabase.from('item_files').select('*').order('id').range(from, to)),
+    // Y sus audios (plan 09).
+    allRows((from, to) => supabase.from('item_audios').select('*').order('id').range(from, to)),
     allRows((from, to) => supabase.from('item_prices').select('*').order('id').range(from, to)),
     allRows((from, to) => supabase.from('reminders').select('*').order('id').range(from, to)),
     // Las veces hechas de lo que se repite (3.6): hecho no es borrado.
@@ -149,6 +153,7 @@ export async function fetchExport(
   const itemLinks = ofKept(allLinks)
   const itemImages = ofKept(allImages)
   const itemFiles = ofKept(allFiles)
+  const itemAudios = ofKept(allAudios)
   const itemPrices = ofKept(allPrices)
   const reminders = ofKept(allReminders)
   const itemCompletions = ofKept(allCompletions)
@@ -164,6 +169,10 @@ export async function fetchExport(
     FILE_BUCKET,
     itemFiles.flatMap((file) => (typeof file.path === 'string' ? [file.path] : [])),
   )
+  const audioUrls = await signAll(
+    AUDIO_BUCKET,
+    itemAudios.flatMap((audio) => (typeof audio.path === 'string' ? [audio.path] : [])),
+  )
   return exportDocument(
     {
       profile: profile[0] ?? null,
@@ -172,6 +181,7 @@ export async function fetchExport(
       itemLinks,
       itemImages,
       itemFiles,
+      itemAudios,
       itemPrices,
       reminders,
       itemCompletions,
@@ -179,6 +189,7 @@ export async function fetchExport(
     photoUrls,
     new Date(),
     fileUrls,
+    audioUrls,
   )
 }
 

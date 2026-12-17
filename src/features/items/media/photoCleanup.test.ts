@@ -49,6 +49,16 @@ describe('las fotos que ya no usa nadie (2.8)', () => {
     expect(remove).toHaveBeenCalledWith(['u1/i1/a/plan.pdf'])
   })
 
+  it('y los audios, del suyo (plan 09)', async () => {
+    answers({ orphan_audios: ['u1/i1/a1.m4a'], own_audios: ['u1/i1/a1.m4a', 'u1/i2/a2.webm'] })
+    expect(await removeOrphanPhotos()).toBe(1)
+    expect(from).toHaveBeenLastCalledWith('item-audios')
+    expect(remove).toHaveBeenCalledWith(['u1/i1/a1.m4a'])
+
+    await removeAllPhotos()
+    expect(remove).toHaveBeenCalledWith(['u1/i1/a1.m4a', 'u1/i2/a2.webm'])
+  })
+
   it('sin huérfanas no borra nada; si Storage falla, lo dice', async () => {
     rpc.mockResolvedValue({ data: [], error: null })
     expect(await removeOrphanPhotos()).toBe(0)
@@ -78,7 +88,7 @@ describe('las fotos que ya no usa nadie (2.8)', () => {
     expect(rpc).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
     expect(rpc).toHaveBeenCalledWith('orphan_photos')
-    expect(rpc).toHaveBeenCalledTimes(2)
+    expect(rpc).toHaveBeenCalledTimes(3)
   })
 
   it('al abrir la app, una vez al día', async () => {
@@ -89,10 +99,10 @@ describe('las fotos que ya no usa nadie (2.8)', () => {
     await vi.advanceTimersByTimeAsync(CLEANUP_DELAY_MS)
     cleanupPhotosDaily(now + 60 * 60 * 1000)
     await vi.advanceTimersByTimeAsync(CLEANUP_DELAY_MS)
-    // Una limpieza son dos preguntas a la base: las fotos y los documentos.
-    expect(rpc).toHaveBeenCalledTimes(2)
+    // Una limpieza son tres preguntas a la base: las fotos, los documentos y los audios.
+    expect(rpc).toHaveBeenCalledTimes(3)
     cleanupPhotosDaily(now + 25 * 60 * 60 * 1000)
     await vi.advanceTimersByTimeAsync(CLEANUP_DELAY_MS)
-    expect(rpc).toHaveBeenCalledTimes(4)
+    expect(rpc).toHaveBeenCalledTimes(6)
   })
 })
