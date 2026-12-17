@@ -102,7 +102,9 @@ interface CaptureFormProps {
   /** Abrir grabando (plan 09). */
   record: boolean
   /** Terminó una grabación, por lo que sea: también «Descartar». */
-  onRecorded: (recorded: RecordedNote) => void
+  onRecorded: (recorded: RecordedNote) => Promise<void>
+  /** De quién es lo que se graba. */
+  owner: string
   /**
    * Cerrar la hoja mientras se graba es guardar, nunca perderlo: aquí se deja qué hacer. Devuelve
    * si ya se encarga de cerrar.
@@ -148,6 +150,7 @@ export function CaptureForm({
   onClose,
   record,
   onRecorded,
+  owner,
   onClosing,
 }: CaptureFormProps) {
   const [text, setText] = useState(initialText)
@@ -230,9 +233,10 @@ export function CaptureForm({
   // Grabar (plan 09). `opening`: abierta ya grabando, hasta que el micrófono contesta.
   const [opening, setOpening] = useState(record)
   const recorder = useRecorder({
-    onDone: (recording, reason) => {
+    owner,
+    onDone: async (recording, reason) => {
       if (target) {
-        onRecorded({
+        await onRecorded({
           recording,
           reason,
           destination: target,

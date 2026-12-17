@@ -39,7 +39,7 @@ export function UndoToast({
         <button
           type="button"
           onClick={onUndo}
-          className="ml-auto font-bold text-toast-action outline-none hover:underline focus-visible:underline"
+          className="ml-auto shrink-0 font-bold whitespace-nowrap text-toast-action outline-none hover:underline focus-visible:underline"
         >
           {actionLabel}
         </button>

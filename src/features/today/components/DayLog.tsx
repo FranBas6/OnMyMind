@@ -5,7 +5,7 @@ import {
   COMPACT_ROW,
   DoneRow,
   FoldHeading,
-  ItemControl,
+  ItemLead,
   ListScope,
   RowTitle,
   rowHighlight,
@@ -182,7 +182,8 @@ export function NotedSection({ notes, tense }: { notes: readonly TodayNote[]; te
 }
 
 /**
- * Una nota apuntada: como las filas de lo hecho, pero sin tachar y con la hoja de la nota. Tocarla
+ * Una nota apuntada: como las filas de lo hecho, pero sin tachar y con la hoja de la nota o, si
+ * lleva audio, el botón de escucharla. Tocarla
  * abre su ficha; deslizarla, «Mover» y «Borrar», como en su lista.
  */
 function NotedRow({ item, list, tense }: { item: TodayItem; list: List; tense: LogTense }) {
@@ -192,7 +193,7 @@ function NotedRow({ item, list, tense }: { item: TodayItem; list: List; tense: L
       item={item}
       surfaceClassName={cn(COMPACT_ROW, 'bg-background hover:bg-fill', rowHighlight(actions, item))}
     >
-      <ItemControl item={item} onToggle={() => undefined} className="z-10" />
+      <ItemLead item={item} onToggle={() => undefined} className="z-10" />
       <div className="min-w-0 flex-1">
         <RowTitle item={item} className="truncate text-[15px] font-normal" />
         {tense === 'past' && <ListAndTime list={list} at={item.createdAt} tense={tense} />}

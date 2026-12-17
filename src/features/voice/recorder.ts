@@ -21,6 +21,7 @@ export interface Recording {
   mime: string
   durationMs: number
   peaks: number[]
+  /** Cuándo empezó. */
   recordedAt: Date
 }
 

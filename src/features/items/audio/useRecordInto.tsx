@@ -4,6 +4,7 @@ import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 
 import { KeyboardSheetContent } from '@/components/sheets/KeyboardSheet'
+import { useCurrentUser } from '@/features/profile'
 import {
   CONFIRM_DISCARD_MS,
   formatDuration,
@@ -49,8 +50,10 @@ export function useRecordInto(item: Item, isDesktop: boolean) {
     }
   }
 
+  const me = useCurrentUser()
   const recorder = useRecorder({
-    onDone: (recording, reason) => {
+    owner: me.id,
+    onDone: async (recording, reason) => {
       setOpen(false)
       if (reason === 'discard') {
         if (recording.durationMs > CONFIRM_DISCARD_MS) return
@@ -79,6 +82,7 @@ export function useRecordInto(item: Item, isDesktop: boolean) {
             }),
         })
       })
+      await saved
     },
   })
 

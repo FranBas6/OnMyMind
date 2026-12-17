@@ -1,7 +1,15 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { Check, Mic, Trash2 } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import { KeyboardSheetContent } from '@/components/sheets/KeyboardSheet'
 import {
@@ -22,9 +30,10 @@ import {
   type NewItemLink,
   type WrittenDate,
 } from '@/features/items'
+import { useCurrentUser } from '@/features/profile'
 import { useLists, type List } from '@/features/lists'
 import { useProfile } from '@/features/profile'
-import { CONFIRM_DISCARD_MS, formatDuration, whenVisible } from '@/features/voice'
+import { CONFIRM_DISCARD_MS, formatDuration, recoverDrafts, whenVisible } from '@/features/voice'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useReturnFocus } from '@/hooks/useReturnFocus'
 import { showUndoToast } from '@/lib/undoToast'
@@ -67,6 +76,7 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
   const fillLink = useFillCapturedLink()
   const recordings = useSaveRecording()
   const navigate = useNavigate()
+  const me = useCurrentUser()
   const closing = useRef<(() => boolean) | null>(null)
   const setClosing = useCallback((beforeClose: (() => boolean) | null) => {
     closing.current = beforeClose
@@ -178,7 +188,10 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
 
   // Lo grabado (plan 09, diseño 32, G6–G9): una nota con su audio. Cortado o acabado el tiempo, se
   // guarda igual y lo dice; descartado algo corto, se puede deshacer.
-  const saveRecording = ({ recording, reason, destination, note }: RecordedNote) => {
+  const saveRecording = async (
+    { recording, reason, destination, note }: RecordedNote,
+    { recovered = false }: { recovered?: boolean } = {},
+  ) => {
     const { list, sublist } = destination
     const place = destinationShortName(destination)
     const keep = () => {
@@ -193,8 +206,7 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
         },
         null,
       )
-      void recordings.save(item.id, recording)
-      return item
+      return { item, saved: recordings.save(item.id, recording) }
     }
     if (reason === 'discard') {
       // Con algo escrito, se vuelve a ello.
@@ -205,14 +217,14 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
           icon: Trash2,
           message: 'Grabación descartada',
           onUndo: () => {
-            keep()
+            void keep().saved
             close()
           },
         })
       }
       return
     }
-    const item = keep()
+    const { item, saved } = keep()
     close()
     const undo = () => {
       void recordings.undo(item.id)
@@ -228,13 +240,16 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
         long: reason === 'limit',
         onUndo: undo,
       })
+      await saved
       return
     }
     // Al bloquear el móvil no hay nadie mirando: el aviso espera a que se vuelva.
     whenVisible(() => {
       showUndoToast({
         icon: Mic,
-        message: `La grabación se cortó en ${formatDuration(recording.durationMs)}. Está en ${place}.`,
+        message: recovered
+          ? `Recuperamos una grabación de ${formatDuration(recording.durationMs)}. Está en ${place}.`
+          : `La grabación se cortó en ${formatDuration(recording.durationMs)}. Está en ${place}.`,
         long: true,
         actionLabel: 'Ver',
         onUndo: () => {
@@ -250,7 +265,28 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
         },
       })
     })
+    await saved
   }
+
+  // La app se cerró de golpe grabando: lo que se guardó a trozos pasa a «En mente» al volver.
+  const inboxReady = destinations.some(({ list }) => list.kind === 'inbox')
+  const recover = useEffectEvent(async () => {
+    const inbox = destinations.find(({ list, sublist }) => list.kind === 'inbox' && !sublist)
+    if (!inbox) return
+    for (const draft of await recoverDrafts(me.id)) {
+      await saveRecording(
+        { recording: draft.recording, reason: 'cut', destination: inbox, note: null },
+        { recovered: true },
+      )
+      await draft.forget()
+    }
+  })
+  const looked = useRef(false)
+  useEffect(() => {
+    if (!inboxReady || looked.current) return
+    looked.current = true
+    void recover()
+  }, [inboxReady])
 
   const api = useMemo<CaptureApi>(() => ({ open, isOpen: state.open }), [open, state.open])
 
@@ -267,6 +303,7 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
       onClose={close}
       record={state.record}
       onRecorded={saveRecording}
+      owner={me.id}
       onClosing={setClosing}
     />
   )

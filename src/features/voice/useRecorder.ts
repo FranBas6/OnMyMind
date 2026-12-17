@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { thisDevice } from '@/lib/device/device'
 
+import { startDraft } from './draft'
 import {
   levelOf,
   MAX_RECORDING_MS,
@@ -40,9 +41,13 @@ interface Active {
  * corta nada.
  */
 export function useRecorder({
+  owner,
   onDone,
 }: {
-  onDone: (recording: Recording, reason: StopReason) => void
+  /** De quién es, para recuperarla si la app se cierra a mitad (`draft.ts`). */
+  owner: string
+  /** Si devuelve una promesa, lo guardado a trozos no se borra hasta que termine. */
+  onDone: (recording: Recording, reason: StopReason) => void | Promise<void>
 }) {
   const [status, setStatus] = useState<RecorderStatus>('idle')
   const [elapsedMs, setElapsedMs] = useState(0)
@@ -97,6 +102,7 @@ export function useRecorder({
     const recordedAt = new Date()
     const chunks: Blob[] = []
     const measured: number[] = []
+    const draft = startDraft(owner)
     const meter = openMeter(stream)
     let reason: StopReason = 'cut'
     let lock: WakeLockSentinel | null = null
@@ -151,7 +157,14 @@ export function useRecorder({
     }
 
     recorder.ondataavailable = (event) => {
-      if (event.data.size > 0) chunks.push(event.data)
+      if (event.data.size === 0) return
+      chunks.push(event.data)
+      draft.add(event.data, {
+        mime: recorder.mimeType || event.data.type,
+        recordedAt,
+        durationMs: elapsed(),
+        peaks: summarizePeaks(measured),
+      })
     }
     recorder.onerror = () => {
       stop('cut')
@@ -172,12 +185,14 @@ export function useRecorder({
       const blob = new Blob(chunks, { type: mime })
       if (blob.size === 0) {
         if (reason !== 'discard') setProblem('failed')
+        void draft.end()
         return
       }
-      done.current(
+      const saved = done.current(
         { blob, mime, durationMs: counted, peaks: summarizePeaks(measured), recordedAt },
         reason,
       )
+      void Promise.resolve(saved).finally(() => void draft.end())
     }
 
     active.current = {
@@ -205,7 +220,7 @@ export function useRecorder({
     } catch {
       lock = null
     }
-  }, [])
+  }, [owner])
 
   const stop = useCallback((reason: StopReason) => {
     active.current?.stop(reason)

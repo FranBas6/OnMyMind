@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react'
 
 import {
   hasThumb,
-  ItemControl,
+  ItemLead,
   FileMeta,
   LinkMeta,
   RowPrice,
@@ -48,7 +48,7 @@ export function SearchResultRow({ result, now }: { result: SearchResult; now: Da
         rowHighlight(actions, item),
       )}
     >
-      <ItemControl
+      <ItemLead
         item={item}
         onToggle={() => {
           actions.toggle(item)

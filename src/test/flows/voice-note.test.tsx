@@ -11,6 +11,7 @@ import type { List } from '@/features/lists'
 import { queryKeys } from '@/lib/query/queryKeys'
 import { pretendDevice } from '@/test/device'
 import { fakeSession, renderRoute } from '@/test/render-route'
+import type * as Draft from '@/features/voice/draft'
 
 vi.mock('@/features/items/api')
 vi.mock('@/features/lists/api')
@@ -22,6 +23,11 @@ vi.mock('@/features/items/audio/audios', async (importOriginal) => ({
   insertAudios: vi.fn(() => Promise.resolve()),
   deleteAudio: vi.fn(() => Promise.resolve()),
   signedAudioUrl: (path: string) => Promise.resolve(`https://firmado/${path}`),
+}))
+const recoverDrafts = vi.hoisted(() => vi.fn())
+vi.mock('@/features/voice/draft', async (importOriginal) => ({
+  ...(await importOriginal<typeof Draft>()),
+  recoverDrafts,
 }))
 const audiosApi = await import('@/features/items/audio/audios')
 
@@ -130,6 +136,7 @@ describe('notas de voz (plan 09, diseño 32)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     now = 1000
+    recoverDrafts.mockResolvedValue([])
     vi.stubGlobal('MediaRecorder', FakeRecorder)
     vi.spyOn(performance, 'now').mockImplementation(() => now)
     Object.defineProperty(navigator, 'mediaDevices', {
@@ -344,5 +351,32 @@ describe('notas de voz (plan 09, diseño 32)', () => {
     await user.click(within(removed).getByRole('button', { name: 'Deshacer' }))
     expect(await within(box).findByText('2 de 5')).toBeInTheDocument()
     window.localStorage.removeItem('omm.audioRate')
+  })
+
+  it('si la app se cerró de golpe grabando, la nota está al volver', async () => {
+    const forget = vi.fn(() => Promise.resolve())
+    recoverDrafts.mockResolvedValueOnce([
+      {
+        recording: {
+          blob: new Blob(['voz']),
+          mime: 'audio/mp4',
+          durationMs: 84_000,
+          peaks: [],
+          recordedAt: new Date(2026, 11, 17, 10, 40),
+        },
+        forget,
+      },
+    ])
+    renderHome()
+    expect(
+      await screen.findByText('Recuperamos una grabación de 1:24. Está en En mente.'),
+    ).toBeInTheDocument()
+    expect(vi.mocked(itemsApi.createItem).mock.calls[0]?.[0]).toMatchObject({
+      listId: 'i',
+      title: 'Nota de voz · 17 dic, 10:40',
+    })
+    await waitFor(() => {
+      expect(forget).toHaveBeenCalledOnce()
+    })
   })
 })
