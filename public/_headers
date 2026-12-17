@@ -6,10 +6,11 @@
 # tiendas. Con un dominio propio de Supabase, cambiar connect-src. Turnstile (QA H16): su script y su
 # iframe, de challenges.cloudflare.com, para el captcha del acceso. Web Analytics de Cloudflare (plan
 # 08): el script que inyecta Pages, de static.cloudflareinsights.com, y sus envíos a
-# cloudflareinsights.com; sin cookies. Sentry (plan 08): solo el envío de errores, a su región de la UE.
+# cloudflareinsights.com; sin cookies. Sentry (plan 08): solo el envío de errores, a su región de la UE. El micrófono, solo
+# para la propia app, y `blob:` en media-src para oír lo grabado (plan 09).
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflareinsights.com https://*.ingest.de.sentry.io; worker-src 'self'; manifest-src 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflareinsights.com https://*.ingest.de.sentry.io; worker-src 'self'; manifest-src 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: geolocation=(), microphone=(), payment=(), usb=()
+  Permissions-Policy: geolocation=(), microphone=(self), payment=(), usb=()

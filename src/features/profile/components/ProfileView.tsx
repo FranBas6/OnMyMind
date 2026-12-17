@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import {
   Bell,
   CalendarDays,
@@ -76,6 +77,13 @@ export function ProfileView() {
   const app = (
     <Section title="App" icon={Smartphone}>
       <AppSection />
+      {/* TEMPORAL (plan 09, paso 1): se quita al acabar la prueba de audio. */}
+      <Link
+        to="/profile/prueba-audio"
+        className="inline-flex min-h-8 items-center self-start rounded-lg px-1 py-1.5 text-[13px] font-semibold text-primary outline-none hover:text-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        Prueba de audio (temporal)
+      </Link>
     </Section>
   )
   const data = (
