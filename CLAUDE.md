@@ -95,8 +95,9 @@ src/
     lists/          listas y sus tipos/plantillas; hidden/ (las ocultas), icons/ (ListIcon, colores, iconos)
     items/          ítems: en la raíz el núcleo (tipos, estados, api); el resto por temas: kind/,
                     workspace/, list/, rows/, detail/, add/, move/, dates/, notes/, events/,
-                    shopping/, payments/, sublists/, media/
+                    shopping/, payments/, sublists/, media/, audio/
     capture/        captura rápida y detección de URLs
+    voice/          grabar con el micrófono: la grabadora y su pantalla
     today/          vista Hoy
     search/         Buscar: búsqueda en cliente sobre todos los ítems
     profile/        Perfil: nombre, ajustes en `profiles.settings`; account/, data/, calendar/, settings/

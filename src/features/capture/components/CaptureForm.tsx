@@ -1,4 +1,4 @@
-import { Calendar, ChevronDown, ChevronLeft, Undo2, WifiOff, X } from 'lucide-react'
+import { Calendar, ChevronDown, ChevronLeft, Mic, Undo2, WifiOff, X } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 
@@ -21,6 +21,7 @@ import {
   proposalHint,
   readsWrittenDates,
   splitNoteText,
+  stopAudio,
   usePastedLines,
   useLinkPreview,
   useWrittenDate,
@@ -30,8 +31,16 @@ import {
   type Destination,
   type LineToSave,
   type NewItemLink,
+  type SplitNote,
   type WrittenDate,
 } from '@/features/items'
+import {
+  canRecord,
+  RecordPanel,
+  useRecorder,
+  type Recording,
+  type StopReason,
+} from '@/features/voice'
 import { useOnline } from '@/hooks/useOnline'
 import { cn } from '@/lib/utils'
 import { shortcutKey } from '@/lib/device/device'
@@ -55,6 +64,15 @@ const LONG_TEXT = 48
 const FIELD_MAX_LENGTH = 4000
 /** Escribiendo un enlace a mano, se mira la página cuando se deja de teclear; pegado, al momento. */
 const LOOKUP_DELAY_MS = 500
+
+/** Lo grabado en la captura, y dónde va. */
+export interface RecordedNote {
+  recording: Recording
+  reason: StopReason
+  destination: Destination
+  /** Lo que ya estuviera escrito; sin nada, la nota se llama «Nota de voz · …». */
+  note: SplitNote | null
+}
 
 interface CaptureFormProps {
   variant: 'sheet' | 'dialog'
@@ -81,6 +99,15 @@ interface CaptureFormProps {
   /** Pegar varias líneas (4.3): una cosa por cada una, en orden. */
   onSaveMany: (lines: LineToSave[], destination: Destination, kind: ChoosableKind) => void
   onClose: () => void
+  /** Abrir grabando (plan 09). */
+  record: boolean
+  /** Terminó una grabación, por lo que sea: también «Descartar». */
+  onRecorded: (recorded: RecordedNote) => void
+  /**
+   * Cerrar la hoja mientras se graba es guardar, nunca perderlo: aquí se deja qué hacer. Devuelve
+   * si ya se encarga de cerrar.
+   */
+  onClosing: (beforeClose: (() => boolean) | null) => void
 }
 
 /**
@@ -105,6 +132,10 @@ interface CaptureFormProps {
  * hace otra línea; se guarda con «Guardar» o ⌘↩. Lo demás guarda con Intro en el móvil, como
  * siempre. Pegar varias líneas en una nota la deja entera («Una nota con 7 líneas»), con «Una cosa
  * por línea» para partirla.
+ *
+ * **Hablar (plan 09, diseño 32, A1, A2 y D1):** con el campo vacío, «Hablar» ocupa el sitio de
+ * «Guardar»; al escribir una nota queda en un botón pequeño a su izquierda. Al grabar, la hoja pasa
+ * a `RecordPanel`, con las mismas listas. Se guarda siempre como nota.
  */
 export function CaptureForm({
   variant,
@@ -115,6 +146,9 @@ export function CaptureForm({
   onSave,
   onSaveMany,
   onClose,
+  record,
+  onRecorded,
+  onClosing,
 }: CaptureFormProps) {
   const [text, setText] = useState(initialText)
   const [chosenId, setChosenId] = useState(
@@ -192,6 +226,47 @@ export function CaptureForm({
   // Lo escrito se guarda partido: la primera línea de título y el resto en las notas (5.4).
   const note = link ? null : splitNoteText(noteMode ? withBullets(text) : dated.toSave.title)
   const title = link ? captureTitle(link, preview.metadata) : (note?.title ?? '')
+
+  // Grabar (plan 09). `opening`: abierta ya grabando, hasta que el micrófono contesta.
+  const [opening, setOpening] = useState(record)
+  const recorder = useRecorder({
+    onDone: (recording, reason) => {
+      if (target) {
+        onRecorded({
+          recording,
+          reason,
+          destination: target,
+          note: noteMode && !lines.pasted ? splitNoteText(withBullets(text)) : null,
+        })
+      }
+    },
+  })
+  const recording = opening || recorder.status !== 'idle' || recorder.problem !== null
+  const startRecording = () => {
+    stopAudio()
+    void recorder.start()
+  }
+  const started = useRef(false)
+  useEffect(() => {
+    if (!record || started.current) return
+    started.current = true
+    stopAudio()
+    void recorder.start().finally(() => {
+      setOpening(false)
+    })
+  }, [record, recorder])
+  useEffect(() => {
+    onClosing(() => {
+      if (recorder.status === 'asking') recorder.cancel()
+      if (recorder.status === 'recording' || recorder.status === 'paused') recorder.stop('save')
+      return ['recording', 'paused', 'stopping'].includes(recorder.status)
+    })
+    return () => {
+      onClosing(null)
+    }
+  }, [onClosing, recorder])
+  const canTalk = canRecord() && target !== undefined && !lines.pasted && !link
+  const talkFirst = canTalk && text.trim() === ''
 
   const save = () => {
     if (!target || !kind) return
@@ -282,7 +357,13 @@ export function CaptureForm({
     ) : (
       'Puedes guardar ya'
     )
-  ) : lines.pasted ? null : dialog ? (
+  ) : lines.pasted ? null : talkFirst ? (
+    dialog ? (
+      'Escribe, o toca Hablar para decirlo en voz alta'
+    ) : (
+      'Escribe o habla'
+    )
+  ) : dialog ? (
     saveKeys
   ) : noteMode ? (
     'Intro, otra línea'
@@ -358,6 +439,64 @@ export function CaptureForm({
   const saveLabel =
     lines.pasted && !lines.pasted.single ? `Añadir ${String(lines.count)}` : 'Guardar'
   const canSave = lines.pasted ? lines.pasted.single || lines.count > 0 : Boolean(title)
+
+  const saveIn = (
+    <div className={cn('flex items-center gap-2', dialog && 'border-t border-border-soft pt-4')}>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="shrink-0 text-xs font-semibold text-subtle-foreground">Guardar en</span>
+        <div
+          role="radiogroup"
+          aria-label="Guardar en"
+          className="flex min-w-0 flex-1 [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(90deg,black_88%,transparent)]"
+        >
+          {chips.map((destination) => (
+            <DestinationChip
+              key={destination.id}
+              destination={destination}
+              selected={destination.id === target?.id}
+              onClick={() => {
+                pick(destination)
+              }}
+            />
+          ))}
+        </div>
+        {dialog ? (
+          <AllListsPopover
+            destinations={destinations}
+            chosenId={target?.id}
+            open={picking}
+            onOpenChange={setPicking}
+            onChoose={choose}
+          />
+        ) : (
+          <MoreButton
+            active={picking}
+            onClick={() => {
+              // En su sitio sale «Guardar en», con todas las listas y sublistas (A3).
+              field.current?.blur()
+              setPicking(true)
+            }}
+          />
+        )}
+      </div>
+    </div>
+  )
+
+  if (recording) {
+    return (
+      <RecordPanel
+        recorder={recorder}
+        dialog={dialog}
+        onWrite={() => {
+          recorder.cancel()
+          setOpening(false)
+          requestAnimationFrame(() => field.current?.focus())
+        }}
+      >
+        {saveIn}
+      </RecordPanel>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-3.5 md:gap-4" onKeyDown={onListKeyDown}>
@@ -531,45 +670,7 @@ export function CaptureForm({
         </>
       )}
 
-      <div className={cn('flex items-center gap-2', dialog && 'border-t border-border-soft pt-4')}>
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="shrink-0 text-xs font-semibold text-subtle-foreground">Guardar en</span>
-          <div
-            role="radiogroup"
-            aria-label="Guardar en"
-            className="flex min-w-0 flex-1 [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(90deg,black_88%,transparent)]"
-          >
-            {chips.map((destination) => (
-              <DestinationChip
-                key={destination.id}
-                destination={destination}
-                selected={destination.id === target?.id}
-                onClick={() => {
-                  pick(destination)
-                }}
-              />
-            ))}
-          </div>
-          {dialog ? (
-            <AllListsPopover
-              destinations={destinations}
-              chosenId={target?.id}
-              open={picking}
-              onOpenChange={setPicking}
-              onChoose={choose}
-            />
-          ) : (
-            <MoreButton
-              active={picking}
-              onClick={() => {
-                // En su sitio sale «Guardar en», con todas las listas y sublistas (A3).
-                field.current?.blur()
-                setPicking(true)
-              }}
-            />
-          )}
-        </div>
-      </div>
+      {saveIn}
 
       <div className={cn('flex items-center justify-between gap-3', !dialog && 'pb-3.5')}>
         {dialog && kind && proposal ? (
@@ -606,7 +707,32 @@ export function CaptureForm({
         >
           {hint}
         </span>
-        <SaveButton label={saveLabel} disabled={!canSave} onClick={save} compact={dialog} />
+        {canTalk && !talkFirst && noteMode && (
+          <button
+            type="button"
+            aria-label="Grabar una nota de voz"
+            onClick={startRecording}
+            className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-fill text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <Mic aria-hidden className="size-5" strokeWidth={2.2} />
+          </button>
+        )}
+        {talkFirst ? (
+          <button
+            type="button"
+            aria-label="Hablar: grabar una nota de voz"
+            onClick={startRecording}
+            className={cn(
+              'flex shrink-0 items-center gap-2.5 bg-primary font-display font-bold text-primary-foreground outline-none hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50',
+              dialog ? 'h-11 rounded-[14px] px-4 text-sm' : 'h-14 rounded-[20px] px-5 text-base',
+            )}
+          >
+            <Mic aria-hidden className="size-5" strokeWidth={2.2} />
+            Hablar
+          </button>
+        ) : (
+          <SaveButton label={saveLabel} disabled={!canSave} onClick={save} compact={dialog} />
+        )}
       </div>
     </div>
   )

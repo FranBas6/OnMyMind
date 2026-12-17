@@ -27,7 +27,6 @@ import { Route as LegalPrivacidadRouteImport } from './../routes/legal.privacida
 import { Route as LegalTerminosRouteImport } from './../routes/legal.terminos'
 import { Route as AuthenticatedListsListIdRouteImport } from './../routes/_authenticated.lists.$listId'
 import { Route as AuthenticatedProfileHiddenRouteImport } from './../routes/_authenticated.profile_.hidden'
-import { Route as AuthenticatedProfilePruebaAudioRouteImport } from './../routes/_authenticated.profile_.prueba-audio'
 import { Route as AuthenticatedListsListIdSublistIdRouteImport } from './../routes/_authenticated.lists.$listId_.$sublistId'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -121,12 +120,6 @@ const AuthenticatedProfileHiddenRoute =
     path: '/profile/hidden',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedProfilePruebaAudioRoute =
-  AuthenticatedProfilePruebaAudioRouteImport.update({
-    id: '/profile_/prueba-audio',
-    path: '/profile/prueba-audio',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
 const AuthenticatedListsListIdSublistIdRoute =
   AuthenticatedListsListIdSublistIdRouteImport.update({
     id: '/lists/$listId_/$sublistId',
@@ -152,7 +145,6 @@ export interface FileRoutesByFullPath {
   '/legal/terminos': typeof LegalTerminosRoute
   '/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/profile/hidden': typeof AuthenticatedProfileHiddenRoute
-  '/profile/prueba-audio': typeof AuthenticatedProfilePruebaAudioRoute
   '/lists/$listId/$sublistId': typeof AuthenticatedListsListIdSublistIdRoute
 }
 export interface FileRoutesByTo {
@@ -173,7 +165,6 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/profile/hidden': typeof AuthenticatedProfileHiddenRoute
-  '/profile/prueba-audio': typeof AuthenticatedProfilePruebaAudioRoute
   '/lists/$listId/$sublistId': typeof AuthenticatedListsListIdSublistIdRoute
 }
 export interface FileRoutesById {
@@ -196,7 +187,6 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/_authenticated/profile_/hidden': typeof AuthenticatedProfileHiddenRoute
-  '/_authenticated/profile_/prueba-audio': typeof AuthenticatedProfilePruebaAudioRoute
   '/_authenticated/lists/$listId_/$sublistId': typeof AuthenticatedListsListIdSublistIdRoute
 }
 export interface FileRouteTypes {
@@ -219,7 +209,6 @@ export interface FileRouteTypes {
     | '/legal/terminos'
     | '/lists/$listId'
     | '/profile/hidden'
-    | '/profile/prueba-audio'
     | '/lists/$listId/$sublistId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -240,7 +229,6 @@ export interface FileRouteTypes {
     | '/'
     | '/lists/$listId'
     | '/profile/hidden'
-    | '/profile/prueba-audio'
     | '/lists/$listId/$sublistId'
   id:
     | '__root__'
@@ -262,7 +250,6 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/lists/$listId'
     | '/_authenticated/profile_/hidden'
-    | '/_authenticated/profile_/prueba-audio'
     | '/_authenticated/lists/$listId_/$sublistId'
   fileRoutesById: FileRoutesById
 }
@@ -406,13 +393,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileHiddenRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/profile_/prueba-audio': {
-      id: '/_authenticated/profile_/prueba-audio'
-      path: '/profile/prueba-audio'
-      fullPath: '/profile/prueba-audio'
-      preLoaderRoute: typeof AuthenticatedProfilePruebaAudioRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/lists/$listId_/$sublistId': {
       id: '/_authenticated/lists/$listId_/$sublistId'
       path: '/lists/$listId/$sublistId'
@@ -433,7 +413,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedListsListIdRoute: typeof AuthenticatedListsListIdRoute
   AuthenticatedProfileHiddenRoute: typeof AuthenticatedProfileHiddenRoute
-  AuthenticatedProfilePruebaAudioRoute: typeof AuthenticatedProfilePruebaAudioRoute
   AuthenticatedListsListIdSublistIdRoute: typeof AuthenticatedListsListIdSublistIdRoute
 }
 
@@ -447,7 +426,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedListsListIdRoute: AuthenticatedListsListIdRoute,
   AuthenticatedProfileHiddenRoute: AuthenticatedProfileHiddenRoute,
-  AuthenticatedProfilePruebaAudioRoute: AuthenticatedProfilePruebaAudioRoute,
   AuthenticatedListsListIdSublistIdRoute:
     AuthenticatedListsListIdSublistIdRoute,
 }

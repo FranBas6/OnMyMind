@@ -133,6 +133,7 @@ describe('duplicar una lista (4.4, diseño 23, C)', () => {
       items: 24,
       photos: [],
       files: [],
+      audios: [],
     })
     const { router } = renderHome()
 
@@ -174,6 +175,7 @@ describe('duplicar una lista (4.4, diseño 23, C)', () => {
       items: 24,
       photos: [],
       files: [],
+      audios: [],
     })
     renderHome()
     await user.click(await screen.findByRole('button', { name: 'Opciones de «Maleta de viaje»' }))
@@ -204,6 +206,7 @@ describe('duplicar una lista (4.4, diseño 23, C)', () => {
       items: 24,
       photos: [{ itemId: 'nuevo-neceser', path: 'ana/neceser/foto.webp', position: 1000 }],
       files: [billete],
+      audios: [],
     })
     renderHome()
     await user.click(await screen.findByRole('button', { name: 'Opciones de «Maleta de viaje»' }))
@@ -231,6 +234,7 @@ describe('duplicar una lista (4.4, diseño 23, C)', () => {
       items: 5,
       photos: [],
       files: [],
+      audios: [],
     })
     renderHome()
 

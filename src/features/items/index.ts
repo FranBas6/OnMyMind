@@ -103,6 +103,10 @@ export { linesToSave, pastedLinesSaved, type LineToSave } from './add/pastedLine
 // Lo que usan otras features (6.10): se entra por aquí, no por la ruta.
 export { fetchItems } from './api'
 export { copyItemFile } from './media/files'
+export { copyItemAudio } from './audio/audios'
+export { voiceNoteTitle } from './audio/audios'
+export { stopAudio } from './audio/player'
+export { useSaveRecording } from './audio/useSaveRecording'
 export { schedulePhotoCleanup } from './media/photoCleanup'
 export { copyItemPhoto } from './media/photos'
 export { ProtectedNotesGate } from './notes/ProtectedNotesGate'

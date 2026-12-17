@@ -4,7 +4,11 @@ import { useLiveRow } from '@/features/sharing'
 import { formatCaptureAge } from '@/lib/dates/date'
 import { cn } from '@/lib/utils'
 
+import { isVoiceNoteTitle } from '../audio/audios'
+import { RowAudioLine, RowPlayButton } from '../audio/RowAudio'
+import { useItemAudios } from '../audio/useItemAudios'
 import { noteBody } from './noteText'
+import { notesExcerpt } from './notes'
 import { hasThumb } from '../media/photos'
 import type { Item } from '../types'
 import { ItemControl } from '../rows/ItemControl'
@@ -22,6 +26,9 @@ import { SwipeableRow } from '../rows/SwipeableRow'
  * foto, su miniatura; con enlace, su dominio. Tocarla abre la ficha; mantenerla pulsada, el menú;
  * deslizarla a la izquierda, «Mover» y «Borrar» (B11). Protegida (5.7, diseño 26, C7), el
  * candado en lugar de la hoja y solo la primera línea.
+ *
+ * **Con audio (plan 09, diseño 32, L1–L4),** el botón de escuchar ocupa el sitio de la hoja, y bajo
+ * el título van las ondas, la duración y cómo va la subida. Con varios, el primero.
  */
 export function NoteRow({ item }: { item: Item }) {
   const actions = useItemActions()
@@ -32,6 +39,8 @@ export function NoteRow({ item }: { item: Item }) {
   const clip = item.files.length > 0 ? <FileMeta item={item} /> : null
   // Protegida (C7): solo la primera línea. De la clave anterior, lo dice (C5d).
   const lost = useIsLostNote(item.sealed)
+  const [audio] = useItemAudios(item)
+  const body = lost ? LOST_NOTE : item.sealed ? '' : noteBody(item)
   return (
     <SwipeableRow
       item={item}
@@ -43,7 +52,11 @@ export function NoteRow({ item }: { item: Item }) {
         rowHighlight(actions, item),
       )}
     >
-      <ItemControl item={item} onToggle={() => undefined} className="mt-0.5 md:mt-0" />
+      {audio ? (
+        <RowPlayButton shown={audio} title={item.title} />
+      ) : (
+        <ItemControl item={item} onToggle={() => undefined} className="mt-0.5 md:mt-0" />
+      )}
       {hasThumb(item) && <RowThumb item={item} />}
       <div className="min-w-0 flex-1 self-center">
         <div className="flex min-w-0 items-baseline gap-2">
@@ -53,18 +66,18 @@ export function NoteRow({ item }: { item: Item }) {
               <ItemPersonMark person={person} item={item} />
             </span>
           )}
-          {inbox && (
+          {inbox && !(audio && isVoiceNoteTitle(item.title)) && (
             <span className="shrink-0 text-xs whitespace-nowrap text-subtle-foreground">
               <span className="sr-only">Capturada </span>
               {formatCaptureAge(item.createdAt)}
             </span>
           )}
         </div>
-        <RowNotes
-          notes={lost ? LOST_NOTE : item.sealed ? '' : noteBody(item)}
-          lines={2}
-          className="text-[13.5px]"
-        />
+        {audio ? (
+          <RowAudioLine shown={audio} rest={notesExcerpt(body)} />
+        ) : (
+          <RowNotes notes={body} lines={2} className="text-[13.5px]" />
+        )}
         {(link ?? clip) && (
           <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground md:text-[13px]">
             {link}

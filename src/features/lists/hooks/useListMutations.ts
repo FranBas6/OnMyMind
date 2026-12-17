@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 
-import { copyItemFile, copyItemPhoto, schedulePhotoCleanup } from '@/features/items'
+import { copyItemAudio, copyItemFile, copyItemPhoto, schedulePhotoCleanup } from '@/features/items'
 import { errorMessage } from '@/lib/query/errors'
 import { useDurableMutation } from '@/lib/query/mutations'
 import { queryKeys } from '@/lib/query/queryKeys'
@@ -231,10 +231,11 @@ export function useDuplicateList() {
     networkMode: 'online',
     mutationFn: ({ list, name }: { list: List; name: string }) => duplicateList(list.id, name),
     onSuccess: (copy) => {
-      if (copy.photos.length === 0 && copy.files.length === 0) return
+      if (copy.photos.length + copy.files.length + copy.audios.length === 0) return
       void Promise.allSettled([
         ...copy.photos.map((photo) => copyItemPhoto(photo.itemId, photo.path, photo.position)),
         ...copy.files.map((file) => copyItemFile(file)),
+        ...copy.audios.map((audio) => copyItemAudio(audio)),
       ]).then(() =>
         queryClient.invalidateQueries({ queryKey: queryKeys.items.byList(copy.listId) }),
       )

@@ -3,6 +3,7 @@ import { createFileRoute, Navigate } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import { z } from 'zod'
 
+import { useCapture } from '@/features/capture'
 import { ListDetail, useOpenSublist } from '@/features/items'
 import { HiddenListGate, useHiddenListIds, useLists, wasJustRemoved } from '@/features/lists'
 // Lo que usa el `loader` va directo a la lógica (QA H32): el índice de una feature arrastra toda
@@ -55,6 +56,7 @@ function ListDetailPage() {
   const { listId } = Route.useParams()
   const { item } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const capture = useCapture()
   const lists = useLists()
   const hiddenIds = useHiddenListIds()
 
@@ -89,6 +91,9 @@ function ListDetailPage() {
       openItemId={item}
       onOpenItem={openItem}
       onOpenSublist={openSublist}
+      onRecord={() => {
+        capture.open({ record: true })
+      }}
     />
   )
   if (list) return detail(list)

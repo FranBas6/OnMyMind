@@ -112,6 +112,8 @@ interface ListDetailProps {
   comparing?: boolean
   /** Abre o cierra Comparar: la ruta lo refleja, y Atrás la cierra. */
   onCompare?: (open: boolean) => void
+  /** Grabar una nota de voz aquí: la ruta abre la captura (plan 09). */
+  onRecord?: () => void
 }
 
 /**
@@ -129,6 +131,7 @@ export function ListDetail({
   renameKey,
   comparing: comparingRequested = false,
   onCompare,
+  onRecord,
 }: ListDetailProps) {
   // «Supermercado · OnMyMind» en la pestaña (QA H37); en «En mente», su nombre también.
   useDocumentTitle(sublist?.title ?? list.name)
@@ -367,6 +370,7 @@ export function ListDetail({
       autoFocus={empty && renameKey === undefined}
       onAdd={add}
       onAddMany={addMany}
+      onRecord={onRecord}
       kinds={{ proposal, listName: sublist?.title ?? list.name, sublists: !sublist && !inbox }}
     />
   )

@@ -20,7 +20,7 @@ export const LEGAL = {
   /** Dónde está la base de datos (Supabase, `eu-west-1`). */
   dataRegion: 'la Unión Europea (Irlanda)',
   minimumAge: 14,
-  updated: '16 de diciembre de 2026',
+  updated: '17 de diciembre de 2026',
 } as const
 
 export const LEGAL_PAGES = {

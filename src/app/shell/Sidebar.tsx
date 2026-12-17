@@ -1,8 +1,8 @@
 import { useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Link, useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
-import { Archive, Inbox, Plus, Search, Sun, type LucideIcon } from 'lucide-react'
-import { useEffect, type ReactNode, type SyntheticEvent } from 'react'
+import { Archive, Inbox, Mic, Plus, Search, Sun, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type ReactNode, type SyntheticEvent } from 'react'
 
 import { ListIcon } from '@/features/lists'
 import { useCapture } from '@/features/capture'
@@ -18,6 +18,7 @@ import {
   type List,
 } from '@/features/lists'
 import { ProfileLink } from '@/features/profile'
+import { canRecord } from '@/features/voice'
 import { focusSearchField, SidebarSearchField } from '@/features/search'
 import { useTodayCount } from '@/features/today'
 import { SidebarSharedIcon } from '@/features/sharing'
@@ -42,6 +43,7 @@ export function Sidebar() {
   const capture = useCapture()
   const todayCount = useTodayCount()
   const inbox = lists.data?.inbox
+  const [talk] = useState(canRecord)
   useSearchShortcut()
 
   return (
@@ -58,19 +60,37 @@ export function Sidebar() {
       </Link>
 
       {/* La entrada visible de la captura: el único botón relleno del sidebar (diseño 07, D1). */}
-      <button
-        type="button"
-        onClick={() => {
-          capture.open()
-        }}
-        className="flex h-12 shrink-0 items-center gap-2 rounded-[14px] bg-primary px-3.5 font-display text-[13px] font-bold whitespace-nowrap text-primary-foreground shadow-fab outline-none hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      >
-        <Plus aria-hidden className="size-4" strokeWidth={2.4} />
-        ¿Qué tienes en mente?
-        <kbd className="ml-auto rounded-[5px] bg-white/20 px-1.5 py-0.5 font-sans text-[10px] font-semibold">
-          {shortcutKey()}⇧␣
-        </kbd>
-      </button>
+      <div className="flex shrink-0 gap-1.5">
+        <button
+          type="button"
+          title={`${shortcutKey()}⇧␣`}
+          onClick={() => {
+            capture.open()
+          }}
+          className="flex h-12 min-w-0 flex-1 items-center gap-1.5 rounded-[14px] bg-primary px-2.5 font-display text-[12.5px] font-bold whitespace-nowrap text-primary-foreground shadow-fab outline-none hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Plus aria-hidden className="size-4" strokeWidth={2.4} />
+          <span className="truncate">¿Qué tienes en mente?</span>
+          {!talk && (
+            <kbd className="ml-auto rounded-[5px] bg-white/20 px-1.5 py-0.5 font-sans text-[10px] font-semibold">
+              {shortcutKey()}⇧␣
+            </kbd>
+          )}
+        </button>
+        {/* Grabar sin pasar por el campo (plan 09, diseño 32, D1). */}
+        {talk && (
+          <button
+            type="button"
+            aria-label="Grabar una nota de voz"
+            onClick={() => {
+              capture.open({ record: true })
+            }}
+            className="grid h-12 w-11 shrink-0 place-items-center rounded-[14px] bg-brand-tint text-primary-strong outline-none hover:bg-primary hover:text-primary-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <Mic aria-hidden className="size-5" strokeWidth={2.2} />
+          </button>
+        )}
+      </div>
 
       <SidebarSearchField />
 

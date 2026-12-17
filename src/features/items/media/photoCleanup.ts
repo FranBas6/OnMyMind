@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase/client'
 import { UNDO_MS } from '@/lib/undoToast'
 
-import { AUDIO_BUCKET } from './audios'
+import { AUDIO_BUCKET } from '../audio/audios'
 import { FILE_BUCKET } from './files'
 import { PHOTO_BUCKET } from './photos'
 

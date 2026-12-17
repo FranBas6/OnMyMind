@@ -97,6 +97,11 @@ export interface Item {
   images: ItemImage[]
   /** Sus documentos, por su orden (6.1, diseño 29): hasta 5, de 5 MB. */
   files: ItemFile[]
+  /**
+   * Sus audios ya subidos, por su orden (plan 09): hasta 5. Opcional: lo guardado antes en la caché
+   * no lo trae. Los que aún no se han subido están en la bandeja de salida (`useItemAudios`).
+   */
+  audios?: ItemAudio[]
   /** La tienda de la que sale el precio: la más barata o, comprada, donde se compró. */
   priceLinkId: string | null
   /** Su nombre («MediaMarkt»), para «En MediaMarkt, la más barata de 3». */
@@ -129,6 +134,21 @@ export interface ItemFile {
   mime: string
   sizeBytes: number
   position: number
+}
+
+/** Un audio de una cosa (`item_audios`, plan 09): su archivo en Storage y lo justo para pintarlo. */
+export interface ItemAudio {
+  id: string
+  path: string
+  mime: string
+  sizeBytes: number
+  durationMs: number
+  /** La altura de cada onda, de 0 a 100. Vacío si no se pudieron medir. */
+  peaks: number[]
+  recordedAt: Date
+  position: number
+  /** Quién lo grabó. */
+  createdBy: string
 }
 
 /** Una tienda de una compra (`item_links`): su enlace y su precio, de la web o a mano. */

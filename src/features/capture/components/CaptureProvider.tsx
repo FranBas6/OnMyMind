@@ -1,7 +1,7 @@
-import { useRouterState } from '@tanstack/react-router'
-import { Check } from 'lucide-react'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { Check, Mic, Trash2 } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { KeyboardSheetContent } from '@/components/sheets/KeyboardSheet'
 import {
@@ -13,7 +13,9 @@ import {
   useCreateWithDate,
   useDeleteItem,
   useFillCapturedLink,
+  useSaveRecording,
   useSublists,
+  voiceNoteTitle,
   type ChoosableKind,
   type Destination,
   type LineToSave,
@@ -22,17 +24,20 @@ import {
 } from '@/features/items'
 import { useLists, type List } from '@/features/lists'
 import { useProfile } from '@/features/profile'
+import { CONFIRM_DISCARD_MS, formatDuration } from '@/features/voice'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useReturnFocus } from '@/hooks/useReturnFocus'
 import { showUndoToast } from '@/lib/undoToast'
 
 import { CaptureContext, type CaptureApi, type OpenCaptureOptions } from '../captureContext'
 import { useCaptureShortcut } from '../hooks/useCaptureShortcut'
-import { CaptureForm } from './CaptureForm'
+import { CaptureForm, type RecordedNote } from './CaptureForm'
 
 interface CaptureState {
   open: boolean
   text: string
+  /** Abierta ya grabando (plan 09). */
+  record: boolean
   /**
    * La lista o sublista abierta al capturar: el id sale de la URL (`/lists/$listId`, o
    * `/lists/$listId/$sublistId` dentro de una sublista, que sale elegida: diseño 12, A4).
@@ -43,6 +48,20 @@ interface CaptureState {
 }
 
 const LIST_PATH = /^\/lists\/([^/]+)(?:\/([^/]+))?/
+
+/** Ahora, o cuando se vuelva a la app. */
+function whenVisible(run: () => void) {
+  if (document.visibilityState === 'visible') {
+    run()
+    return
+  }
+  const onChange = () => {
+    if (document.visibilityState !== 'visible') return
+    document.removeEventListener('visibilitychange', onChange)
+    run()
+  }
+  document.addEventListener('visibilitychange', onChange)
+}
 
 /**
  * Captura rápida para toda la zona privada (02 §Captura rápida, pantalla 3 y diseño 07). La abren
@@ -60,9 +79,16 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
   const createItem = useCreateWithDate()
   const deleteItem = useDeleteItem()
   const fillLink = useFillCapturedLink()
+  const recordings = useSaveRecording()
+  const navigate = useNavigate()
+  const closing = useRef<(() => boolean) | null>(null)
+  const setClosing = useCallback((beforeClose: (() => boolean) | null) => {
+    closing.current = beforeClose
+  }, [])
   const [state, setState] = useState<CaptureState>({
     open: false,
     text: '',
+    record: false,
     originId: undefined,
     session: 0,
   })
@@ -79,6 +105,7 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
       setState((current) => ({
         open: true,
         text: options?.text ?? '',
+        record: options?.record ?? false,
         originId,
         session: current.session + 1,
       }))
@@ -163,6 +190,82 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  // Lo grabado (plan 09, diseño 32, G6–G9): una nota con su audio. Cortado o acabado el tiempo, se
+  // guarda igual y lo dice; descartado algo corto, se puede deshacer.
+  const saveRecording = ({ recording, reason, destination, note }: RecordedNote) => {
+    const { list, sublist } = destination
+    const place = destinationShortName(destination)
+    const keep = () => {
+      const item = createItem(
+        {
+          id: crypto.randomUUID(),
+          listId: list.id,
+          parentId: sublist?.id ?? null,
+          title: note?.title ?? voiceNoteTitle(recording.recordedAt),
+          ...(note?.notes && { notes: note.notes }),
+          ...newItemKindAndStatus('note'),
+        },
+        null,
+      )
+      void recordings.save(item.id, recording)
+      return item
+    }
+    if (reason === 'discard') {
+      // Con algo escrito, se vuelve a ello.
+      if (!note) close()
+      // Lo largo ya se preguntó.
+      if (recording.durationMs <= CONFIRM_DISCARD_MS) {
+        showUndoToast({
+          icon: Trash2,
+          message: 'Grabación descartada',
+          onUndo: () => {
+            keep()
+            close()
+          },
+        })
+      }
+      return
+    }
+    const item = keep()
+    close()
+    const undo = () => {
+      void recordings.undo(item.id)
+      deleteItem.mutate(item)
+    }
+    if (reason !== 'cut') {
+      showUndoToast({
+        icon: Mic,
+        message:
+          reason === 'limit'
+            ? `Llegaste a 5 minutos. Guardada en ${place}.`
+            : `Nota de voz en ${place}`,
+        long: reason === 'limit',
+        onUndo: undo,
+      })
+      return
+    }
+    // Al bloquear el móvil no hay nadie mirando: el aviso espera a que se vuelva.
+    whenVisible(() => {
+      showUndoToast({
+        icon: Mic,
+        message: `La grabación se cortó en ${formatDuration(recording.durationMs)}. Está en ${place}.`,
+        long: true,
+        actionLabel: 'Ver',
+        onUndo: () => {
+          void navigate(
+            sublist
+              ? {
+                  to: '/lists/$listId/$sublistId',
+                  params: { listId: list.id, sublistId: sublist.id },
+                  search: { item: item.id },
+                }
+              : { to: '/lists/$listId', params: { listId: list.id }, search: { item: item.id } },
+          )
+        },
+      })
+    })
+  }
+
   const api = useMemo<CaptureApi>(() => ({ open, isOpen: state.open }), [open, state.open])
 
   const form = (
@@ -176,6 +279,9 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
       onSave={save}
       onSaveMany={saveMany}
       onClose={close}
+      record={state.record}
+      onRecorded={saveRecording}
+      onClosing={setClosing}
     />
   )
 
@@ -185,7 +291,8 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
       <Dialog.Root
         open={state.open}
         onOpenChange={(next) => {
-          if (!next) close()
+          // Grabando, cerrar es guardar: cierra al terminar (`saveRecording`).
+          if (!next && !closing.current?.()) close()
         }}
       >
         <Dialog.Portal>

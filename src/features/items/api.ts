@@ -3,6 +3,7 @@ import { startOfDay } from 'date-fns'
 import { z } from 'zod'
 
 import { isNetworkError } from '@/lib/query/errors'
+import { insertAudios } from './audio/audios'
 import type { Database } from '@/lib/supabase/database.types'
 import type { Positioned } from '@/lib/reorder'
 import { supabase } from '@/lib/supabase/client'
@@ -339,6 +340,11 @@ export async function insertItems(items: readonly Item[]): Promise<void> {
   // Y sus documentos (6.1), igual.
   const files = ordered.flatMap((item) => item.files.map((file) => ({ ...file, item_id: item.id })))
   if (files.length > 0) await insertFiles(files)
+  // Y sus audios (plan 09), cada uno a nombre de quien lo grabó.
+  const audios = ordered.flatMap((item) =>
+    (item.audios ?? []).map((audio) => ({ ...audio, itemId: item.id })),
+  )
+  if (audios.length > 0) await insertAudios(audios)
 
   const links = ordered.flatMap((item) => item.links.map((link) => linkRow(item.id, link)))
   if (links.length === 0) return

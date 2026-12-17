@@ -1,4 +1,4 @@
-import { ArrowUp, ChevronDown, CornerDownLeft } from 'lucide-react'
+import { ArrowUp, ChevronDown, CornerDownLeft, Mic } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import {
   useImperativeHandle,
@@ -11,6 +11,7 @@ import {
 } from 'react'
 
 import { BottomSheet } from '@/components/sheets/BottomSheet'
+import { canRecord } from '@/features/voice'
 import { cn } from '@/lib/utils'
 
 import { withBullets } from '../notes/bullets'
@@ -63,6 +64,8 @@ interface AddItemBarProps {
     /** «Sublista» al final del selector y el prefijo «/ » (no dentro de una sublista). */
     sublists?: boolean
   }
+  /** Grabar en esta lista (plan 09): en el móvil, con el campo vacío, un micrófono en vez de ↑. */
+  onRecord?: () => void
   /** Para empezar con un tipo desde fuera: «Nueva sublista» del menú de la lista (diseño 12, S7). */
   handle?: Ref<AddItemBarHandle>
 }
@@ -103,6 +106,7 @@ export function AddItemBar({
   variant,
   autoFocus = false,
   kinds,
+  onRecord,
   handle,
 }: AddItemBarProps) {
   const [title, setTitle] = useState('')
@@ -184,6 +188,8 @@ export function AddItemBar({
       ? 'Añadir'
       : `Añadir ${String(lines.count)}`
     : null
+
+  const talk = onRecord !== undefined && !inline && !lines.pasted && title === '' && canRecord()
 
   const KindIcon = kind ? KIND_ICONS[kind] : null
   const kindIcon = KindIcon && kind && (
@@ -281,21 +287,32 @@ export function AddItemBar({
         />
       </div>
       {/* Añadir sin tener que saber lo de Intro (decisión de Fran): gris hasta que hay texto. */}
-      <button
-        type="submit"
-        aria-label={addLabel ? undefined : 'Añadir'}
-        disabled={empty}
-        onMouseDown={keepFocus}
-        className={cn(
-          'grid shrink-0 place-items-center rounded-full bg-primary text-primary-foreground outline-none hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:bg-control disabled:text-white',
-          addLabel
-            ? 'flex h-9 items-center gap-1.5 px-3.5 font-display text-sm font-bold'
-            : 'size-9',
-        )}
-      >
-        <ArrowUp aria-hidden className="size-[18px]" strokeWidth={2.6} />
-        {addLabel}
-      </button>
+      {talk ? (
+        <button
+          type="button"
+          aria-label="Grabar una nota de voz"
+          onClick={onRecord}
+          className="relative grid size-9 shrink-0 place-items-center rounded-full bg-brand-tint text-primary-strong outline-none before:absolute before:-inset-1 before:content-[''] hover:bg-primary hover:text-primary-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Mic aria-hidden className="size-[18px]" strokeWidth={2.2} />
+        </button>
+      ) : (
+        <button
+          type="submit"
+          aria-label={addLabel ? undefined : 'Añadir'}
+          disabled={empty}
+          onMouseDown={keepFocus}
+          className={cn(
+            'grid shrink-0 place-items-center rounded-full bg-primary text-primary-foreground outline-none hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:bg-control disabled:text-white',
+            addLabel
+              ? 'flex h-9 items-center gap-1.5 px-3.5 font-display text-sm font-bold'
+              : 'size-9',
+          )}
+        >
+          <ArrowUp aria-hidden className="size-[18px]" strokeWidth={2.6} />
+          {addLabel}
+        </button>
+      )}
     </form>
   )
 

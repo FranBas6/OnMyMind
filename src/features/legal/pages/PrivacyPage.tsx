@@ -33,7 +33,8 @@ export function PrivacyPage() {
         </li>
         <li>
           <strong>Lo que apuntas:</strong> listas, tareas, compras, pagos, eventos, notas, fotos,
-          documentos, enlaces, precios y avisos.
+          documentos, audios, enlaces, precios y avisos. El micrófono solo se usa mientras grabas
+          una nota de voz.
         </li>
         <li>
           <strong>Las notas protegidas</strong> se cifran en tu aparato con tu clave privada antes
@@ -113,8 +114,8 @@ export function PrivacyPage() {
       <h2>Cuánto tiempo</h2>
       <p>
         Mientras tengas la cuenta. Al borrarla se borra todo lo tuyo al momento: tus listas, lo que
-        hay dentro, tus fotos y documentos, tus avisos y tu perfil. Lo que añadiste en listas de
-        otras personas se queda en esas listas, a nombre de su dueño.
+        hay dentro, tus fotos, documentos y audios, tus avisos y tu perfil. Lo que añadiste en
+        listas de otras personas se queda en esas listas, a nombre de su dueño.
       </p>
 
       <h2>Tus derechos</h2>

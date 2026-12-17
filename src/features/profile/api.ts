@@ -1,4 +1,4 @@
-import { AUDIO_BUCKET } from '@/features/items/media/audios'
+import { AUDIO_BUCKET } from '@/features/items/audio/audios'
 import { FILE_BUCKET } from '@/features/items/media/files'
 import { removeAllPhotos } from '@/features/items/media/photoCleanup'
 import { PHOTO_BUCKET, SIGNED_URL_SECONDS } from '@/features/items/media/photos'

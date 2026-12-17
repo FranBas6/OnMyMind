@@ -3,6 +3,7 @@ import { createFileRoute, Navigate, useRouter } from '@tanstack/react-router'
 import { useCallback, useRef } from 'react'
 import { z } from 'zod'
 
+import { useCapture } from '@/features/capture'
 import { ListDetail, useItems, useOpenSublist } from '@/features/items'
 import type { List } from '@/features/lists'
 import { HiddenListGate, useHiddenListIds, useLists } from '@/features/lists'
@@ -84,6 +85,7 @@ function SublistScreen({ list }: { list: List }) {
   const { listId, sublistId } = Route.useParams()
   const { item, rename, comparar } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const capture = useCapture()
   const router = useRouter()
   // Comparar entra en el historial, así que Atrás lo cierra. Si se abrió aquí, la ✕ hace lo mismo
   // que Atrás; si se llegó con `?comparar` (un enlace, recargar), se quita sin salir de la app.
@@ -141,6 +143,9 @@ function SublistScreen({ list }: { list: List }) {
       renameKey={rename}
       comparing={comparar ?? false}
       onCompare={compare}
+      onRecord={() => {
+        capture.open({ record: true })
+      }}
     />
   )
 }

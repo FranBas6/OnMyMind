@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import type { CopiedAudio } from '@/features/items/audio/audios'
 import type { CopiedFile } from '@/features/items/media/files'
 import type { Positioned } from '@/lib/reorder'
 import { supabase } from '@/lib/supabase/client'
@@ -200,6 +201,21 @@ const duplicatedSchema = z.object({
       }),
     )
     .default([]),
+  // Desde el plan 09.
+  audios: z
+    .array(
+      z.object({
+        item_id: z.uuid(),
+        path: z.string(),
+        mime: z.string(),
+        size_bytes: z.number().int(),
+        duration_ms: z.number().int(),
+        peaks: z.array(z.number().int()),
+        recorded_at: z.string(),
+        position: z.number().int(),
+      }),
+    )
+    .default([]),
 })
 
 /** Lo que devuelve duplicar: la copia, cuántas cosas tiene y las fotos subidas que faltan. */
@@ -209,6 +225,8 @@ export interface DuplicatedList {
   photos: { itemId: string; path: string; position: number }[]
   /** Los documentos subidos (6.2), para copiarlos igual (`copyItemFile`). */
   files: CopiedFile[]
+  /** Los audios (plan 09), igual (`copyItemAudio`). */
+  audios: CopiedAudio[]
 }
 
 /**
@@ -239,6 +257,16 @@ export async function duplicateList(listId: string, name: string): Promise<Dupli
       mime: file.mime,
       sizeBytes: file.size_bytes,
       position: file.position,
+    })),
+    audios: parsed.audios.map((audio) => ({
+      itemId: audio.item_id,
+      path: audio.path,
+      mime: audio.mime,
+      sizeBytes: audio.size_bytes,
+      durationMs: audio.duration_ms,
+      peaks: audio.peaks,
+      recordedAt: new Date(audio.recorded_at),
+      position: audio.position,
     })),
   }
 }

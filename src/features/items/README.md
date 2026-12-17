@@ -7,7 +7,8 @@ mutaciones y `useItems`. El resto, por temas, cada uno con su lógica, sus compo
 (el detalle de lista y «Fuera de la cabeza»), `rows/` (las filas, deslizar y el menú), `detail/`
 (la ficha), `add/` (la barra de añadir y las fechas escritas), `move/`, `dates/` (fecha y
 repetición), `notes/`, `events/`, `shopping/` (precio y tiendas), `payments/`, `sublists/` (y
-«elegir una») y `media/` (fotos, enlaces y documentos). Otras features entran por `index.ts`
+«elegir una») `media/` (fotos, enlaces y documentos) y `audio/` (los audios: la bandeja de salida que los guarda en
+el aparato hasta subirlos, el reproductor y su fila; plan 09). Otras features entran por `index.ts`
 (ESLint lo exige en sus componentes y hooks, 6.10).
 
 Ítems dentro de una lista. Desde 2a.1 el tipo es de cada ítem (`Item.kind`: `note`, `task`,

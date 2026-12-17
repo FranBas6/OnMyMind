@@ -116,7 +116,7 @@ describe('Perfil · Datos y Cuenta (2.8, diseño 18)', () => {
     const dialog = await sheet('Exportar mis datos')
     expect(within(dialog).getByRole('radio', { name: /JSON · todo/ })).toBeChecked()
     expect(
-      within(dialog).getByText(/Las fotos y los documentos van como enlaces/),
+      within(dialog).getByText(/Las fotos, los documentos y los audios van como enlaces/),
     ).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Exportar' }))
 
